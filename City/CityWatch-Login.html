@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="login-style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <title>City Watch - Login</title>
+</head>
+<body>
+  <!-- Background + Overlay -->
+  <div class="background"></div>
+  <div class="overlay"></div>
+
+  <header>
+    <img src="logo-white.png" alt="City Watch" class="logo-top">
+  </header>
+
+  <!-- Login Card -->
+  <div class="login-container">
+    <h2>Sign in to <span>City Watch.</span></h2>
+
+    <form>
+      <input type="email" placeholder="Email" required>
+      <div class="password-field">
+        <input type="password" id="login-password" placeholder="Password" required>
+        <i class='bx bx-hide toggle-password' data-target="login-password"></i>
+      </div>
+
+      <a href="#" class="forgot">Forgot Password?</a>
+      <button type="submit" class="login-btn">Login</button>
+    </form>
+
+    <div class="divider">OR</div>
+
+    <button class="social-btn">
+        <img src="apple-logo.png" alt="Apple" class="icon">
+        Continue with Apple
+      </button>
+      <button class="social-btn">
+        <img src="google-logo.png" alt="Apple" class="icon">
+        Continue with Google
+      </button>
+
+    <p class="signup">Don't have an account? <a href="CityWatch-SignUp.html">Sign Up</a></p>
+  </div>
+
+  <script src="CityWatch-login.js"></script>
+</body>
+</html>

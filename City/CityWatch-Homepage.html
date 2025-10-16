@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>City Watch - Home</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="home-style.css" />
+</head>
+
+<body>
+    <div class="background"></div>
+    <div class="overlay"></div>
+    <!-- Header / Navbar -->
+    <header class="navbar">
+        <div class="logo">
+            <img src="logo-blue.png" alt="City Watch Logo">
+        </div>
+
+        <nav class="nav-links" id="nav-links">
+            <a href="CityWatch-Homepage.html" class="active">Home</a>
+            <a href="CityWatch-Report.html">Report Issue</a>
+            <a href="CityWatch-Track.html">Track Reports</a>
+            <a href="CityWatch-AboutUs.html">About</a>
+        </nav>
+
+        <div class="menu-toggle" id="menu-toggle">
+            <i class='bx bx-menu'></i>
+        </div>
+    </header>
+
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <img src="main-pic.png" alt="City Watch Hero" class="hero-image">
+    </section>
+
+    <!-- Getting Started Section -->
+    <section class="getting-started">
+        <h2>Getting Started with City Watch</h2>
+        <p>Help your community stay safe in just a few clicks. Report issues, track progress, and stay updated—no
+            account required!</p>
+
+        <div class="steps">
+            <div class="step">
+                <div class="circle">1</div>
+                <h3>Report an Issue</h3>
+                <p>See something that needs attention? Report it easily through the web portal. No account needed.</p>
+            </div>
+
+            <div class="step">
+                <div class="circle">2</div>
+                <h3>Track Your Report</h3>
+                <p>Use your report reference number to check the status and see updates as actions are taken.</p>
+            </div>
+
+            <div class="step">
+                <div class="circle">3</div>
+                <h3>Stay Updated</h3>
+                <p>View past reports you submitted and receive notifications when issues are resolved or updated.</p>
+            </div>
+        </div>
+
+        <a href="CityWatch-Report.html" class="report-btn">Report Now</a>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-left">
+                <h3>Every report helps<br>protect the community</h3>
+                <div class="footer-logo">
+                    <img src="logo-white.png" alt="City Watch Logo">
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <a href="CityWatch-Report.html">Report Issue</a>
+                <a href="CityWatch-Track.html">View Reports</a>
+                <a href="CityWatch-Track.html">Track Reports</a>
+            </div>
+
+            <div class="footer-contact">
+                <h4>Contact Us</h4>
+                <p><i class='bx bx-envelope'></i> citywatch@gmail.com</p>
+                <p><i class='bx bx-phone'></i> (123) 456-789</p>
+            </div>
+        </div>
+
+        <p class="copyright">
+            © 2025 City Watch | Municipal Issue Reporting and Tracking Platform
+        </p>
+    </footer>
+
+    <script>
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+        const menuIcon = menuToggle.querySelector('i');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            menuIcon.classList.toggle('bx-x'); // switch icon to "X"
+        });
+
+        // Close menu when clicking a link (for better UX)
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                menuIcon.classList.remove('bx-x');
+            });
+        });
+
+    </script>
+
+</body>
+
+</html>

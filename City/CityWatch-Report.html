@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Watch - Report Issue</title>
+  <link rel="stylesheet" href="report-style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">
+      <img src="logo-blue.png" alt="City Watch Logo">
+    </div>
+    <nav class="nav-links">
+      <a href="CityWatch-Homepage.html">Home</a>
+      <a href="CityWatch-Report.html" class="active">Report Issue</a>
+      <a href="CityWatch-Track.html">Track Reports</a>
+      <a href="CityWatch-AboutUs.html">About</a>
+    </nav>
+    <div class="menu-toggle">
+      <i class='bx bx-menu'></i>
+    </div>
+  </header>
+
+  <!-- Report Section -->
+  <section class="report-section">
+    <h2>Have a problem? Submit a report and we’ll look into it.</h2>
+
+    <div class="report-box">
+      <form action="CityWatch-Feedback.html" method="post">
+        <label for="title">Title:</label>
+        <input type="text" id="title" placeholder="Type here..." required>
+
+        <label for="description">Description:</label>
+        <textarea id="description" placeholder="Type here..." rows="4" required></textarea>
+
+        <label for="photo">Upload photo (optional):</label>
+        <input type="file" id="photo" accept="image/*">
+
+        <label for="location">Location:</label>
+        <input type="text" id="location" placeholder="Type here..." required>
+
+        <div class="form-buttons">
+          <button type="submit" class="submit-btn" a href="CityWatch-Feedback.html">Submit</button>
+          <a href="CityWatch-Feedback.html" class="cancel-btn">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-left">
+        <h3>Every report helps<br>protect the community</h3>
+        <div class="footer-logo">
+          <img src="logo-white.png" alt="City Watch Logo">
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="CityWatch-Report.html">Report Issue</a>
+        <a href="CityWatch-Track.html">View Reports</a>
+        <a href="CityWatch-Track.html">Track Reports</a>
+      </div>
+
+      <div class="footer-contact">
+        <h4>Contact Us</h4>
+        <p><i class='bx bx-envelope'></i> citywatch@gmail.com</p>
+        <p><i class='bx bx-phone'></i> (123) 456-789</p>
+      </div>
+    </div>
+
+    <p class="copyright">
+      © 2025 City Watch | Municipal Issue Reporting and Tracking Platform
+    </p>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById('menu-toggle');
+    const navLinks = document.getElementById('nav-links');
+    const menuIcon = menuToggle.querySelector('i');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+      menuIcon.classList.toggle('bx-x'); // switch icon to "X"
+    });
+
+    // Close menu when clicking a link (for better UX)
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+        menuIcon.classList.remove('bx-x');
+      });
+    });
+
+  </script>
+
+</body>
+
+</html>
