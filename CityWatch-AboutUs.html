@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us | City Watch</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="about-style.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <img src="logo-blue.png" alt="City Watch Logo">
+    </div>
+    <nav class="nav-links">
+      <a href="CityWatch-Homepage.html">Home</a>
+      <a href="CityWatch-Report.html" class="active">Report Issue</a>
+      <a href="CityWatch-Track.html">Track Reports</a>
+      <a href="CityWatch-Homepage.html">About</a>
+    </nav>
+    <div class="menu-toggle">
+      <i class='bx bx-menu'></i>
+    </div>
+  </header>
+
+
+  <!-- About Section -->
+  <section class="about">
+    <h1>ABOUT US</h1>
+
+    <div class="mission">
+      <h2>Our Mission</h2>
+      <p>
+        CityWatch is dedicated to creating safer and smarter cities through community participation.
+        We provide a platform where citizens can easily report common city problems such as damaged roads,
+        broken streetlights, waste buildup, and more. By connecting citizens and local offices, CityWatch
+        helps make small but meaningful improvements to public spaces.
+      </p>
+    </div>
+
+    <div class="image-overlay"></div>
+
+
+    <div class="vision">
+      <h2>Our Vision</h2>
+      <p>
+        We envision a connected community where residents actively participate in maintaining their city.
+        CityWatch aims to build trust between citizens and local authorities by promoting transparency
+        and quick responses to community concerns.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-left">
+        <h3>Every report helps protect the community</h3>
+        <div class="footer-logo">
+          <img src="footer-logo.png" alt="City Watch Logo">
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="CityWatch-Report.html">Report Issue</a></li>
+          <li><a href="CityWatch-Track.html">View Reports</a></li>
+          <li><a href="CityWatch-Track.html">Track Reports</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-contact">
+        <h4>Contact Us</h4>
+        <p><i class='bx bxl-gmail'></i> citywatch@gmail.com</p>
+        <p><i class='bx bx-phone'></i> (123) 456-789</p>
+      </div>
+    </div>
+
+    <p class="copyright">
+      © 2025 City Watch | Municipal Issue Reporting and Tracking Platform
+    </p>
+  </footer>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    toggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+  </script>
+</body>
+
+</html>

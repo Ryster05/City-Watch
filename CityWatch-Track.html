@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track My Reports | City Watch</title>
+  <link rel="stylesheet" href="track-style.css">
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="logo">
+      <img src="logo-blue.png" alt="City Watch Logo">
+    </div>
+
+    <nav class="nav-links" id="nav-links">
+      <a href="CityWatch-Homepage.html">Home</a>
+      <a href="CityWatch-Report.html">Report Issue</a>
+      <a href="CityWatch-Track.html" class="active">Track Reports</a>
+      <a href="CityWatch-AboutUs.html">About</a>
+    </nav>
+
+    <div class="menu-toggle" id="menu-toggle" aria-label="menu" aria-expanded="false" role="button">
+      <i class="bx bx-menu"></i>
+    </div>
+  </header>
+
+
+
+
+  <!-- Track Reports Section -->
+  <main class="track-container">
+    <h2>Track My Reports</h2>
+
+    <div class="report-card">
+      <p><strong>Ticket Number:</strong> CW-1264-015</p>
+      <p><strong>Title:</strong> Broken Street Lights</p>
+      <p><strong>Location:</strong> Brgy. Bonacrong East, Purok 2 near basketball court</p>
+      <p><strong>Status:</strong> Pending</p>
+      <p><strong>Date Submitted:</strong> 10-12-25</p>
+    </div>
+
+    <div class="report-card">
+      <p><strong>Ticket Number:</strong> CW-1264-016</p>
+      <p><strong>Title:</strong> Trash Overflow</p>
+      <p><strong>Location:</strong> Poblacion corner, near marketplace</p>
+      <p><strong>Status:</strong> In Progress</p>
+      <p><strong>Date Submitted:</strong> 10-10-25</p>
+    </div>
+
+    <div class="report-card">
+      <p><strong>Ticket Number:</strong> CW-1273-025</p>
+      <p><strong>Title:</strong> Flooded Drainage</p>
+      <p><strong>Location:</strong> Brgy. Banago, near elementary school</p>
+      <p><strong>Status:</strong> Completed</p>
+      <p><strong>Date Submitted:</strong> 10-07-25</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-left">
+        <h3>Every report helps<br>protect the community</h3>
+        <div class="footer-logo">
+          <img src="logo-white.png" alt="City Watch Logo">
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="CityWatch-Report.html">Report Issue</a>
+        <a href="CityWatch-Track.html">View Reports</a>
+        <a href="CityWatch-Track.html">Track Reports</a>
+      </div>
+
+      <div class="footer-contact">
+        <h4>Contact Us</h4>
+        <p><i class='bx bx-envelope'></i> citywatch@gmail.com</p>
+        <p><i class='bx bx-phone'></i> (123) 456-789</p>
+      </div>
+    </div>
+
+    <p class="copyright">
+      © 2025 City Watch | Municipal Issue Reporting and Tracking Platform
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('menu-toggle');
+      const nav = document.getElementById('nav-links');
+      const icon = toggle.querySelector('i');
+
+      if (!toggle || !nav || !icon) {
+        console.warn('Navbar elements missing: toggle, nav or icon not found.');
+        return;
+      }
+
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('show');                 // show/hide menu
+        icon.classList.toggle('bx-x');                // change icon to X
+        icon.classList.toggle('bx-menu');             // ensure correct class set
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+      });
+
+      // close after clicking any nav link (mobile)
+      nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (nav.classList.contains('show')) {
+          nav.classList.remove('show');
+          icon.classList.remove('bx-x');
+          icon.classList.add('bx-menu');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      }));
+    })();
+  </script>
+
+
+</body>
+
+</html>
