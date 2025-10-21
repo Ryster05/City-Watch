@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Watch - Admin Dashboard</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f4f6fa; color:#1e293b; }
+
+    /* Header (reuse admin styles) */
+    .header { background:#fff; border-bottom:1px solid #e2e8f0; padding: 1rem 0; }
+    .header-content { max-width:1200px; margin:0 auto; padding:0 2rem; display:flex; justify-content:space-between; align-items:center; }
+    .logo { display:flex; align-items:center; gap:.5rem; color:#2563eb; font-weight:700; font-size:1.5rem; text-decoration:none; }
+    .logo i { font-size:2rem; }
+    .admin-nav { display:flex; gap:2rem; align-items:center; }
+    .admin-nav a { color:#374151; text-decoration:none; font-weight:500; }
+    .admin-nav a.active, .admin-nav a:hover { color:#2563eb; }
+    .user-menu { display:flex; align-items:center; gap:1rem; }
+    .user-avatar { width:32px; height:32px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .logout-btn { background:#2563eb; color:#fff; border:none; border-radius:6px; padding:.5rem 1rem; cursor:pointer; font-weight:500; }
+
+    /* Main */
+    .container { max-width:1200px; margin: 1.25rem auto 2rem; padding: 0 2rem; }
+    .page-title { font-weight:800; color:#1e40af; margin-bottom:1rem; }
+
+    /* Stats */
+    .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-bottom:1rem; }
+    .stat { background:#fff; border-radius:10px; border:1px solid #e5e7eb; padding: .9rem 1rem; box-shadow:0 2px 6px rgba(0,0,0,.04); }
+    .stat h4 { font-size:.9rem; color:#475569; margin-bottom:.35rem; }
+    .stat small { color:#94a3b8; }
+    .stat .num { font-size:1.6rem; font-weight:800; color:#1e293b; padding-top:.25rem; }
+
+    /* Filters/Search */
+    .toolbar { display:flex; gap:.75rem; align-items:center; margin: .75rem 0 1rem; }
+    .search { flex:1; }
+    .search input { width:100%; padding:.6rem .9rem; border:1px solid #e2e8f0; border-radius:8px; background:#fff; }
+    .select { padding:.55rem .8rem; border:1px solid #e2e8f0; border-radius:8px; background:#fff; color:#334155; }
+
+    /* Table */
+    .table-wrap { background:#fff; border-radius:10px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,.04); }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    thead th { background:#0f52ba; color:#fff; text-align:left; padding:.7rem .9rem; }
+    tbody td { padding:.65rem .9rem; border-top:1px solid #eef2f7; }
+    tbody tr:nth-child(odd) { background:#f9fbff; }
+    .badge { display:inline-block; padding:.25rem .7rem; border-radius:999px; font-size:.8rem; font-weight:700; letter-spacing:.2px; text-transform:lowercase; }
+    .badge.pending { background:#fca5a5; color:#7f1d1d; }
+    .badge.in-progress { background:#fde68a; color:#92400e; }
+    .badge.resolved { background:#86efac; color:#065f46; }
+    .btn-link { background:#fff; border:1px solid #e2e8f0; color:#334155; border-radius:8px; padding:.35rem .6rem; font-size:.85rem; text-decoration:none; }
+
+    /* Details modal */
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); align-items:center; justify-content:center; padding:1rem; z-index:1000; }
+    .modal.active { display:flex; }
+    .modal-card { background:#fff; border-radius:12px; max-width:720px; width:100%; box-shadow:0 10px 30px rgba(0,0,0,.2); overflow:hidden; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; padding:1rem 1.25rem; border-bottom:1px solid #e5e7eb; }
+    .modal-title { font-weight:800; color:#1e293b; }
+    .close-btn { background:none; border:1px solid #e2e8f0; border-radius:8px; padding:.35rem .6rem; cursor:pointer; }
+    .modal-body { padding:1rem 1.25rem; }
+    .meta { display:flex; gap:1rem; flex-wrap:wrap; color:#64748b; font-size:.9rem; margin:.5rem 0 1rem; }
+    .meta div { display:flex; align-items:center; gap:.35rem; }
+    .form-row { display:flex; gap:.75rem; flex-wrap:wrap; margin:.5rem 0; }
+    .select, .textarea { padding:.55rem .8rem; border:1px solid #e2e8f0; border-radius:8px; background:#fff; color:#334155; }
+    .textarea { width:100%; min-height:90px; }
+    .actions { display:flex; justify-content:flex-end; gap:.5rem; margin-top:.75rem; }
+    .btn-primary { background:#2563eb; color:#fff; border:none; border-radius:8px; padding:.45rem .9rem; cursor:pointer; }
+
+    @media (max-width:768px){ .toolbar { flex-direction:column; align-items:stretch; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <a href="CityWatch-Admin-Home.html" class="logo"><i class='bx bxs-building'></i>City Watch</a>
+      <nav class="admin-nav">
+        <a href="CityWatch-Admin-Home.html">Home</a>
+        <a href="#" class="active">Dashboard</a>
+        <a href="CityWatch-Admin-Dashboard.html#users">User Management</a>
+        <a href="CityWatch-Admin-About.html">About</a>
+      </nav>
+      <div class="user-menu">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <span id="user-name">Admin</span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 class="page-title">Dashboard</h2>
+    <section class="stats">
+      <div class="stat"><h4>Total Reports:</h4><small>Last 30 days</small><div class="num" id="stat-total">0</div></div>
+      <div class="stat"><h4>Pending:</h4><small>Last 30 days</small><div class="num" id="stat-pending">0</div></div>
+      <div class="stat"><h4>In-progress:</h4><small>Last 30 days</small><div class="num" id="stat-inprog">0</div></div>
+      <div class="stat"><h4>Resolved:</h4><small>Last 30 days</small><div class="num" id="stat-resolved">0</div></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="search"><input type="text" id="search-id" placeholder="Search by ID..." /></div>
+      <select id="filter-status" class="select">
+        <option value="">All</option>
+              <option value="new">New</option>
+        <option value="in_progress">In-progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+        </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:12%">Report ID</th>
+            <th style="width:36%">Title</th>
+            <th style="width:18%">Date Submitted</th>
+            <th style="width:16%">Status</th>
+            <th style="width:18%">Action</th>
+          </tr>
+        </thead>
+        <tbody id="reports-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- User Management -->
+  <main class="container" id="users">
+    <h2 class="page-title">User Management</h2>
+    <div class="toolbar">
+      <div class="search"><input type="text" id="user-search" placeholder="Search by name or email..." /></div>
+      <select id="user-role-filter" class="select">
+        <option value="">All roles</option>
+        <option value="admin">Admin</option>
+        <option value="user">User</option>
+      </select>
+      <select id="user-status-filter" class="select">
+        <option value="">All status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%">Name</th>
+            <th style="width:28%">Email</th>
+            <th style="width:12%">Role</th>
+            <th style="width:12%">Status</th>
+            <th style="width:14%">Joined</th>
+            <th style="width:12%">Action</th>
+          </tr>
+        </thead>
+        <tbody id="users-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Details Modal -->
+  <div id="details-modal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="details-title">Report Details</div>
+        <button class="close-btn" id="details-close">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="meta">
+          <div><i class='bx bx-hash'></i><span id="details-ref">Ref:</span></div>
+          <div><i class='bx bx-calendar'></i><span id="details-date">Date:</span></div>
+          <div><i class='bx bx-user'></i><span id="details-reporter">Reporter:</span></div>
+          <div><i class='bx bx-map'></i><span id="details-location">Location:</span></div>
+          <div><i class='bx bx-error-circle'></i><span id="details-status">Status:</span></div>
+        </div>
+        <div style="margin:.5rem 0 1rem; color:#1f2937;">
+          <strong>Description</strong>
+          <div id="details-description" style="margin-top:.35rem; color:#374151;"></div>
+        </div>
+        <div id="details-notes" style="display:none; margin:1rem 0; padding: .6rem .75rem; background:#f8fafc; border-left:3px solid #2563eb; color:#374151;"></div>
+
+        <div class="form-row">
+          <label for="details-status-select"><strong>Update Status</strong></label>
+          <select id="details-status-select" class="select">
+            <option value="new">pending</option>
+            <option value="in_progress">in-progress</option>
+            <option value="resolved">resolved</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="details-notes-input"><strong>Admin Notes</strong></label>
+          <textarea id="details-notes-input" class="textarea" placeholder="Add notes..."></textarea>
+        </div>
+        <div class="actions">
+          <button id="details-save" class="btn-primary">Save</button>
+        </div>
+        </div>
+    </div>
+  </div>
+
+  <script>
+    function ensureAdmin(){
+      const token = localStorage.getItem('cw_token');
+      const role = localStorage.getItem('cw_user_role');
+      if (!token){ window.location.href = 'CityWatch-Login-New.html'; return false; }
+      if (role !== 'admin'){ window.location.href = 'CityWatch-User-Home.html'; return false; }
+      return true;
+    }
+    function logout(){
+      localStorage.removeItem('cw_token');
+      localStorage.removeItem('cw_user');
+      localStorage.removeItem('cw_user_role');
+      window.location.href = 'CityWatch-Login-New.html';
+    }
+    const API_BASE = (location.origin === 'null' || location.protocol === 'file:') ? 'http://localhost:3000' : '';
+
+    async function loadReports(){
+      try{
+        const token = localStorage.getItem('cw_token');
+        const res = await fetch(`${API_BASE}/api/admin/reports`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if(!res.ok){ console.error(data); return; }
+        const reports = (data.reports || []);
+
+        // stats
+        const last30 = (d)=> true; // backend already filters by admin as needed; keep simple
+        document.getElementById('stat-total').textContent = reports.length;
+        document.getElementById('stat-pending').textContent = reports.filter(r=>r.status==='new').length;
+        document.getElementById('stat-inprog').textContent = reports.filter(r=>r.status==='in_progress').length;
+        document.getElementById('stat-resolved').textContent = reports.filter(r=>r.status==='resolved').length;
+
+        renderTable(reports);
+
+        // wire search/filter
+        document.getElementById('search-id').addEventListener('input', (e)=>{
+          const q = e.target.value.trim().toLowerCase();
+          const filtered = reports.filter(r => (r.referenceNumber||'').toLowerCase().includes(q));
+          renderTable(applyStatusFilter(filtered));
+        });
+        document.getElementById('filter-status').addEventListener('change', ()=>{
+          const q = document.getElementById('search-id').value.trim().toLowerCase();
+          const filtered = reports.filter(r => (r.referenceNumber||'').toLowerCase().includes(q));
+          renderTable(applyStatusFilter(filtered));
+        });
+
+        function applyStatusFilter(list){
+          const s = document.getElementById('filter-status').value;
+          if(!s) return list;
+          if(s==='in_progress') return list.filter(r=>r.status==='in_progress');
+          return list.filter(r=>r.status===s);
+        }
+
+      }catch(err){ console.error('loadReports error', err); }
+    }
+
+    function fmtDate(s){ const d = new Date(s); return d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }); }
+    function escapeHtml(t){ const div = document.createElement('div'); div.textContent = t||''; return div.innerHTML; }
+
+    function renderTable(rows){
+      const tbody = document.getElementById('reports-body');
+      if(!rows || rows.length===0){
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1rem; color:#64748b;">No reports found</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r=>{
+        const statusClass = (r.status==='new') ? 'pending' : (r.status==='in_progress' ? 'in-progress' : 'resolved');
+        const statusLabel = (r.status==='new') ? 'pending' : (r.status==='in_progress' ? 'in-progress' : 'resolved');
+        return `<tr>
+          <td><code>${escapeHtml(r.referenceNumber)}</code></td>
+          <td>${escapeHtml(r.title)}</td>
+          <td>${fmtDate(r.createdAt)}</td>
+          <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+          <td><a class="btn-link" href="#" data-ref="${encodeURIComponent(r.referenceNumber)}" data-id="${r.id || r._id || ''}" data-title="${escapeHtml(r.title)}" data-status="${statusLabel}" data-date="${fmtDate(r.createdAt)}" data-reporter="${escapeHtml(r.reportedBy?.name || 'Anonymous')}" data-location="${escapeHtml(r.address || '')}" data-description="${escapeHtml(r.description || '')}" data-notes="${escapeHtml(r.adminNotes || '')}">View Details</a></td>
+        </tr>`
+      }).join('');
+
+      // attach modal open handlers
+      tbody.querySelectorAll('.btn-link').forEach(a => {
+        a.addEventListener('click', (e)=>{
+          e.preventDefault();
+          openDetails({
+            ref: a.getAttribute('data-ref'),
+            id: a.getAttribute('data-id'),
+            title: a.getAttribute('data-title'),
+            status: a.getAttribute('data-status'),
+            date: a.getAttribute('data-date'),
+            reporter: a.getAttribute('data-reporter'),
+            location: a.getAttribute('data-location'),
+            description: a.getAttribute('data-description'),
+            notes: a.getAttribute('data-notes')
+          });
+        });
+      });
+    }
+
+    // Modal controls
+    const modal = document.getElementById('details-modal');
+    const closeBtn = document.getElementById('details-close');
+    let currentDetails = null;
+    function openDetails(d){
+      document.getElementById('details-title').textContent = d.title || 'Report Details';
+      document.getElementById('details-ref').textContent = `Ref: ${d.ref || '-'}`;
+      document.getElementById('details-date').textContent = `Date: ${d.date || '-'}`;
+      document.getElementById('details-reporter').textContent = `Reporter: ${d.reporter || '-'}`;
+      document.getElementById('details-location').textContent = `Location: ${d.location || '-'}`;
+      document.getElementById('details-status').textContent = `Status: ${d.status || '-'}`;
+      document.getElementById('details-description').textContent = d.description || '';
+      const notesEl = document.getElementById('details-notes');
+      if (d.notes) { notesEl.style.display = 'block'; notesEl.textContent = `Admin Notes: ${d.notes}`; }
+      else { notesEl.style.display = 'none'; notesEl.textContent = ''; }
+      // prime form
+      const select = document.getElementById('details-status-select');
+      select.value = (d.status==='pending') ? 'new' : (d.status==='in-progress' ? 'in_progress' : (d.status==='resolved' ? 'resolved' : 'new'));
+      document.getElementById('details-notes-input').value = d.notes || '';
+      currentDetails = d;
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden','false');
+    }
+    closeBtn.addEventListener('click', ()=>{ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); });
+    modal.addEventListener('click', (e)=>{ if(e.target === modal){ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); } });
+
+    // Save handler - update status live
+    document.getElementById('details-save').addEventListener('click', async ()=>{
+      if (!currentDetails) return;
+      try{
+        const token = localStorage.getItem('cw_token');
+        const newStatus = document.getElementById('details-status-select').value;
+        const newNotes = document.getElementById('details-notes-input').value;
+        const response = await fetch(`${API_BASE}/api/admin/reports/${currentDetails.id}`, {
+          method:'PATCH',
+          headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ status:newStatus, adminNotes:newNotes })
+        });
+        const data = await response.json();
+        if(!response.ok){ alert(data.message || 'Failed to update'); return; }
+        // refresh table
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden','true');
+        loadReports();
+      }catch(err){ console.error(err); alert('Network error'); }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!ensureAdmin()) return;
+      try {
+        const user = JSON.parse(localStorage.getItem('cw_user') || '{}');
+        const name = user.name || 'Admin';
+        document.getElementById('user-name').textContent = name;
+        document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+      } catch(_) {}
+      loadReports();
+      loadUsers();
+    });
+
+    // User Management logic
+    let allUsers = [];
+    async function loadUsers(){
+      try{
+        const token = localStorage.getItem('cw_token');
+        const res = await fetch(`${API_BASE}/api/admin/users`, { headers:{ 'Authorization': `Bearer ${token}` } });
+        const data = await res.json();
+        if(!res.ok){ console.error(data); return; }
+        allUsers = data.users || [];
+        renderUsers(allUsers);
+        document.getElementById('user-search').addEventListener('input', filterUsers);
+        document.getElementById('user-role-filter').addEventListener('change', filterUsers);
+        document.getElementById('user-status-filter').addEventListener('change', filterUsers);
+      }catch(e){ console.error('loadUsers error', e); }
+    }
+
+    function filterUsers(){
+      const q = document.getElementById('user-search').value.trim().toLowerCase();
+      const role = document.getElementById('user-role-filter').value;
+      const status = document.getElementById('user-status-filter').value;
+      let list = allUsers.filter(u => (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q));
+      if(role) list = list.filter(u => u.role === role);
+      if(status){
+        const active = status === 'active';
+        list = list.filter(u => !!u.isActive === active);
+      }
+      renderUsers(list);
+    }
+
+    function renderUsers(list){
+      const tbody = document.getElementById('users-body');
+      if(!list || list.length===0){
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:1rem; color:#64748b;">No users found</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(u => {
+        const roleBadge = u.role === 'admin' ? '<span class="badge resolved">admin</span>' : '<span class="badge in-progress">user</span>';
+        const statusBadge = u.isActive ? '<span class="badge resolved">active</span>' : '<span class="badge pending">inactive</span>';
+        const joined = u.createdAt ? fmtDate(u.createdAt) : '';
+        return `<tr>
+          <td>${escapeHtml(u.name)}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td>${roleBadge}</td>
+          <td>${statusBadge}</td>
+          <td>${joined}</td>
+          <td>
+            <a href="#" class="btn-link" data-user-id="${u.id || u._id}" data-action="remove">Remove</a>
+          </td>
+        </tr>`
+      }).join('');
+
+      tbody.querySelectorAll('a[data-action="remove"]').forEach(a => {
+        a.addEventListener('click', async (e)=>{
+          e.preventDefault();
+          const id = a.getAttribute('data-user-id');
+          if(!id) return;
+          if(!confirm('Remove this account?')) return;
+          const token = localStorage.getItem('cw_token');
+          // try DELETE, fallback to PATCH isActive=false
+          let ok = false; let data;
+          try{
+            let res = await fetch(`${API_BASE}/api/admin/users/${id}`, { method:'DELETE', headers:{ 'Authorization': `Bearer ${token}` } });
+            data = await res.json(); ok = res.ok;
+            if(!ok){
+              res = await fetch(`${API_BASE}/api/admin/users/${id}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ isActive:false }) });
+              data = await res.json(); ok = res.ok;
+            }
+          }catch(err){ console.error(err); }
+          if(!ok){ alert((data && data.message) || 'Failed to remove user'); return; }
+          loadUsers();
+        });
+      });
+    }
+  </script>
+</body>
+</html>
+

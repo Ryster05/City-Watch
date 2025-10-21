@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Watch - Submit Report</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header {
+      background-color: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1rem 0;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #2563eb;
+      font-weight: bold;
+      font-size: 1.5rem;
+      text-decoration: none;
+    }
+
+    .logo i {
+      font-size: 2rem;
+    }
+
+    .nav {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav a {
+      color: #374151;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav a:hover {
+      color: #2563eb;
+    }
+
+    .user-menu { display:flex; align-items:center; gap:1rem; }
+    .user-avatar { width:32px; height:32px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .logout-btn { background:#dc2626; color:#fff; border:none; border-radius:6px; padding:.5rem 1rem; cursor:pointer; font-weight:500; }
+
+    /* Main Content */
+    .main-content {
+      max-width: 800px;
+      margin: 3rem auto;
+      padding: 0 2rem;
+      text-align: center;
+    }
+
+    .main-title {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #2563eb;
+      margin-bottom: 2rem;
+    }
+
+    /* Form Card */
+    .form-card {
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: bold;
+      color: #2563eb;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #f9fafb;
+      font-size: 1rem;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      background-color: white;
+    }
+
+    .form-input::placeholder {
+      color: #9ca3af;
+    }
+
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .file-upload {
+      position: relative;
+      display: inline-block;
+    }
+
+    .file-upload-button {
+      background-color: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #2563eb;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+
+    .file-upload-button:hover {
+      background-color: #e5e7eb;
+    }
+
+    .file-upload input[type="file"] {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .submit-button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      min-width: 200px;
+    }
+
+    .submit-button:hover {
+      background-color: #1d4ed8;
+    }
+
+    .submit-button:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .cancel-link {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .cancel-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Status Messages */
+    .status-message {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .status-success {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-error {
+      background-color: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .status-info {
+      background-color: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* Footer */
+    .footer {
+      background-color: #1e40af;
+      color: white;
+      padding: 3rem 0 2rem;
+      margin-top: 4rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .footer-section h3 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-section p {
+      margin-bottom: 0.5rem;
+      opacity: 0.9;
+    }
+
+    .footer-section a {
+      color: white;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.5rem;
+      opacity: 0.9;
+    }
+
+    .footer-section a:hover {
+      opacity: 1;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-logo i {
+      font-size: 1.5rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav {
+        gap: 1rem;
+      }
+
+      .main-title {
+        font-size: 2rem;
+      }
+
+      .footer-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <a href="CityWatch-User-Home.html" class="logo">
+        <i class='bx bxs-building'></i>
+        City Watch
+      </a>
+      <nav class="nav">
+        <a href="CityWatch-User-Home.html">Home</a>
+        <a href="#" class="active">Report Issue</a>
+        <a href="CityWatch-Track.html">Track Reports</a>
+        <a href="CityWatch-About.html">About</a>
+      </nav>
+      <div class="user-menu">
+        <div class="user-avatar" id="user-avatar">U</div>
+        <span id="user-name">User</span>
+        <button class="logout-btn" onclick="logout()"><i class='bx bx-log-out'></i> Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <h1 class="main-title">Have a problem? Submit a report and we'll look into it.</h1>
+    
+    <div class="form-card">
+      <form id="report-form" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="title" class="form-label">Title:</label>
+          <input 
+            type="text" 
+            id="title" 
+            class="form-input" 
+            placeholder="Type here..." 
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="description" class="form-label">Description:</label>
+          <textarea 
+            id="description" 
+            class="form-input form-textarea" 
+            placeholder="Describe the issue in detail..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="photo" class="form-label">Upload photo (optional):</label>
+          <div class="file-upload">
+            <label for="photo" class="file-upload-button">
+              <i class='bx bx-cloud-upload'></i>
+              Add file
+            </label>
+            <input type="file" id="photo" accept="image/*">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="location" class="form-label">Location:</label>
+          <input 
+            type="text" 
+            id="location" 
+            class="form-input" 
+            placeholder="Type here..."
+          >
+        </div>
+      </form>
+    </div>
+
+    <div class="action-buttons">
+      <button type="submit" form="report-form" class="submit-button" id="submit-btn">
+        Submit
+      </button>
+      <a href="CityWatch-Home.html" class="cancel-link">Cancel</a>
+    </div>
+
+    <div id="status-message" class="status-message" style="display: none;"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <i class='bx bxs-building'></i>
+          <span>City Watch</span>
+        </div>
+        <p>Every report helps protect the community</p>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="#">Report Issue</a>
+        <a href="#">View Reports</a>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Contact Us</h3>
+        <div class="contact-item">
+          <i class='bx bx-envelope'></i>
+          <span>citywatch@gmail.com</span>
+        </div>
+        <div class="contact-item">
+          <i class='bx bx-phone'></i>
+          <span>(123) 456-789</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="copyright">
+      © 2025 City Watch | Municipal Issue Reporting and Tracking Platform
+    </div>
+  </footer>
+
+  <script src="CityWatch-report-new.js"></script>
+  <script>
+    (function initUserHeader(){
+      try{
+        const user = JSON.parse(localStorage.getItem('cw_user') || '{}');
+        const nameEl = document.getElementById('user-name');
+        const avatarEl = document.getElementById('user-avatar');
+        if (nameEl && user.name) nameEl.textContent = user.name;
+        if (avatarEl) avatarEl.textContent = (user.name || 'U').charAt(0).toUpperCase();
+      } catch(_) {}
+    })();
+    function logout(){
+      localStorage.removeItem('cw_token');
+      localStorage.removeItem('cw_user');
+      localStorage.removeItem('cw_user_role');
+      window.location.href = 'CityWatch-Login-New.html';
+    }
+  </script>
+</body>
+</html>

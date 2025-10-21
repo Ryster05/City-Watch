@@ -1,0 +1,261 @@
+import express from 'express';
+import { authenticateAdmin } from '../middleware/auth.js';
+import Report from '../models/Report.js';
+import User from '../models/User.js';
+
+const router = express.Router();
+
+// Get all reports for admin dashboard
+router.get('/reports', authenticateAdmin, async (req, res) => {
+  try {
+    const { page = 1, limit = 20, status, category, priority, assignedTo } = req.query;
+    const skip = (page - 1) * limit;
+
+    const filter = {};
+    if (status) filter.status = status;
+    if (category) filter.category = category;
+    if (priority) filter.priority = priority;
+    if (assignedTo) filter.assignedTo = assignedTo;
+
+    const reports = await Report.find(filter)
+      .populate('createdBy', 'name email')
+      .populate('assignedTo', 'name email')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit));
+
+    const total = await Report.countDocuments(filter);
+
+    res.json({
+      reports: reports.map(report => ({
+        id: report._id,
+        referenceNumber: report._id.toString().slice(-8).toUpperCase(),
+        title: report.title,
+        description: report.description,
+        category: report.category,
+        status: report.status,
+        priority: report.priority,
+        photo: report.photoPath,
+        address: report.address,
+        location: report.location,
+        reportedBy: report.createdBy 
+          ? { id: report.createdBy._id, name: report.createdBy.name, email: report.createdBy.email }
+          : report.anonymousReporter,
+        assignedTo: report.assignedTo 
+          ? { id: report.assignedTo._id, name: report.assignedTo.name, email: report.assignedTo.email }
+          : null,
+        adminNotes: report.adminNotes,
+        createdAt: report.createdAt,
+        updatedAt: report.updatedAt,
+        resolvedAt: report.resolvedAt,
+      })),
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(total / limit),
+        totalReports: total,
+        hasNext: skip + reports.length < total,
+        hasPrev: page > 1,
+      },
+    });
+  } catch (err) {
+    console.error('Get admin reports error:', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Update report status and assign to admin
+router.patch('/reports/:reportId', authenticateAdmin, async (req, res) => {
+  try {
+    const { reportId } = req.params;
+    const { status, priority, assignedTo, adminNotes } = req.body;
+
+    const updateData = {};
+    if (status) updateData.status = status;
+    if (priority) updateData.priority = priority;
+    if (assignedTo) updateData.assignedTo = assignedTo;
+    if (adminNotes !== undefined) updateData.adminNotes = adminNotes;
+    
+    // Set resolvedAt when status is resolved
+    if (status === 'resolved') {
+      updateData.resolvedAt = new Date();
+    }
+
+    const report = await Report.findByIdAndUpdate(
+      reportId,
+      updateData,
+      { new: true, runValidators: true }
+    ).populate('createdBy', 'name email').populate('assignedTo', 'name email');
+
+    if (!report) {
+      return res.status(404).json({ message: 'Report not found' });
+    }
+
+    res.json({
+      message: 'Report updated successfully',
+      report: {
+        id: report._id,
+        referenceNumber: report._id.toString().slice(-8).toUpperCase(),
+        title: report.title,
+        description: report.description,
+        category: report.category,
+        status: report.status,
+        priority: report.priority,
+        photo: report.photoPath,
+        address: report.address,
+        reportedBy: report.createdBy 
+          ? { name: report.createdBy.name, email: report.createdBy.email }
+          : report.anonymousReporter,
+        assignedTo: report.assignedTo 
+          ? { name: report.assignedTo.name, email: report.assignedTo.email }
+          : null,
+        adminNotes: report.adminNotes,
+        createdAt: report.createdAt,
+        updatedAt: report.updatedAt,
+        resolvedAt: report.resolvedAt,
+      },
+    });
+  } catch (err) {
+    console.error('Update report error:', err);
+    if (err.name === 'ValidationError') {
+      const errors = Object.values(err.errors || {}).map(e => e.message);
+      return res.status(400).json({ message: 'Validation error', errors });
+    }
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Get dashboard statistics
+router.get('/stats', authenticateAdmin, async (req, res) => {
+  try {
+    const totalReports = await Report.countDocuments();
+    const newReports = await Report.countDocuments({ status: 'new' });
+    const inProgressReports = await Report.countDocuments({ status: 'in_progress' });
+    const resolvedReports = await Report.countDocuments({ status: 'resolved' });
+
+    // Reports by category
+    const categoryStats = await Report.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+      { $sort: { count: -1 } }
+    ]);
+
+    // Reports by priority
+    const priorityStats = await Report.aggregate([
+      { $group: { _id: '$priority', count: { $sum: 1 } } },
+      { $sort: { count: -1 } }
+    ]);
+
+    // Recent reports (last 7 days)
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const recentReports = await Report.countDocuments({
+      createdAt: { $gte: sevenDaysAgo }
+    });
+
+    // Reports resolved in last 7 days
+    const recentResolved = await Report.countDocuments({
+      status: 'resolved',
+      resolvedAt: { $gte: sevenDaysAgo }
+    });
+
+    res.json({
+      overview: {
+        totalReports,
+        newReports,
+        inProgressReports,
+        resolvedReports,
+        recentReports,
+        recentResolved,
+      },
+      categoryStats,
+      priorityStats,
+    });
+  } catch (err) {
+    console.error('Get admin stats error:', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Get all users (admin only)
+router.get('/users', authenticateAdmin, async (req, res) => {
+  try {
+    const { page = 1, limit = 20, role } = req.query;
+    const skip = (page - 1) * limit;
+
+    const filter = {};
+    if (role) filter.role = role;
+
+    const users = await User.find(filter)
+      .select('-passwordHash')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit));
+
+    const total = await User.countDocuments(filter);
+
+    res.json({
+      users: users.map(user => ({
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isActive: user.isActive,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      })),
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(total / limit),
+        totalUsers: total,
+        hasNext: skip + users.length < total,
+        hasPrev: page > 1,
+      },
+    });
+  } catch (err) {
+    console.error('Get users error:', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Update user role or status
+router.patch('/users/:userId', authenticateAdmin, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { role, isActive } = req.body;
+
+    const updateData = {};
+    if (role) updateData.role = role;
+    if (isActive !== undefined) updateData.isActive = isActive;
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      updateData,
+      { new: true, runValidators: true }
+    ).select('-passwordHash');
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    res.json({
+      message: 'User updated successfully',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isActive: user.isActive,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+    });
+  } catch (err) {
+    console.error('Update user error:', err);
+    if (err.name === 'ValidationError') {
+      const errors = Object.values(err.errors || {}).map(e => e.message);
+      return res.status(400).json({ message: 'Validation error', errors });
+    }
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+export default router;
