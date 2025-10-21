@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>City Watch - Admin Reports</title>
+	<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+	<style>
+		*{box-sizing:border-box;margin:0;padding:0}
+		body{font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;background:#f3f6fa;color:#1e293b}
+		.header{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 0}
+		.header-content{max-width:1200px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+		.logo{display:flex;align-items:center;gap:.5rem;color:#2563eb;font-weight:700;font-size:1.05rem;text-decoration:none}
+		.logo i{font-size:1.6rem}
+		.admin-nav{display:flex;justify-content:center;gap:26px;align-items:center}
+		.admin-nav a{color:#374151;text-decoration:none;font-weight:600;padding:6px 8px;border-radius:6px;font-size:.95rem}
+		.admin-nav a.active,.admin-nav a:hover{color:#2563eb;background:rgba(37,99,235,0.04)}
+		.user-menu{display:flex;align-items:center;gap:12px;justify-self:end}
+		.user-menu .icon{color:#334155;font-size:18px;padding:6px;border-radius:8px}
+		.user-avatar{width:36px;height:36px;background:#2563eb;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+		.logout-btn{background:#2a65f5;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:600}
+		.container{max-width:1200px;margin:1.25rem auto;padding:0 20px}
+		h1{color:#1e40af;margin:10px 0 18px}
+
+		/* page-specific */
+		.card-stat { background:#fff;border-radius:12px;padding:18px 20px;border:1px solid #eef4ff; box-shadow: 0 6px 18px rgba(2,6,23,0.04); }
+		.controls { display:flex; gap:.75rem; align-items:center }
+		.controls .search { flex:1 }
+		.input, input[type=text], .select { padding:.65rem .9rem; border-radius:12px; border:1px solid #e9eef8; background:#fff }
+		.select { min-width:140px }
+
+		.table-wrap { background:transparent; border-radius:8px; overflow:hidden; }
+		table thead th { background:#0f52ba; color:#fff; padding:.85rem 1rem; border:none }
+		tbody tr { background:#fff }
+		tbody tr:nth-child(odd) { background:#f3f7fb }
+		tbody td { padding:.9rem 1rem; border-top: none }
+		.badge { padding:.28rem .6rem; border-radius:999px; font-size:.82rem }
+		.badge.pending { background:#fef3f2; color:#9b1c1c }
+		.badge.in-progress { background:#fff7ed; color:#92400e }
+		.badge.resolved { background:#ecfdf5; color:#065f46 }
+
+		.btn-link { background:#fff; border:1px solid #e6eef9; color:#0f172a; padding:.35rem .7rem; border-radius:8px; text-decoration:none }
+
+		#pagination button { background:#fff;border:1px solid #e6eef9;padding:6px 9px;border-radius:6px;cursor:pointer }
+		#pagination button.active { background:#0f52ba;color:#fff;border-color:#0f52ba }
+
+		#table-info{ color:#94a3b8; font-size:.85rem }
+
+		/* status select and action button styles to match provided sample */
+		.status-select {
+			padding:.4rem 1.2rem .4rem .9rem;
+			border-radius:999px;
+			border:1px solid #f6d97a; /* pale yellow border */
+			background: #fff7ed url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%2392400e' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 10px center;
+			background-size:12px 12px;
+			color:#92400e; font-weight:700; font-size:.92rem; min-width:120px; appearance:none; -webkit-appearance:none; -moz-appearance:none; cursor:pointer
+		}
+		.status-select:disabled { opacity:0.7; cursor:default }
+		.btn-action { background:#f1f1f1; border:1px solid #e1e1e1; color:#0f172a; padding:.45rem .9rem; border-radius:8px; cursor:pointer; font-weight:700 }
+		.btn-action:hover { filter:brightness(.99) }
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="header-content">
+			<a href="CityWatch-Admin-Dashboard.html" class="logo"><i class='bx bxs-building'></i>City Watch</a>
+			<nav class="admin-nav">
+				<a href="CityWatch-Admin-Dashboard.html">Dashboard</a>
+				<a href="CityWatch-Admin-Reports.html" class="active">Reports</a>
+				<a href="CityWatch-Admin-User.html">Users</a>
+				<a href="CityWatch-Admin-Analytics.html">Analytics</a>
+			</nav>
+			<div class="user-menu">
+				<div style="position:relative">
+					<button id="notif-btn" title="Notifications" style="background:transparent;border:0;cursor:pointer;padding:6px;border-radius:8px">
+						<i class='bx bx-bell' style="font-size:18px;color:#334155"></i>
+						<span id="notif-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:999px;padding:2px 6px;font-size:11px;font-weight:700"></span>
+					</button>
+					<div id="notif-dropdown" style="display:none;position:absolute;right:0;top:40px;background:#fff;border:1px solid #e6eef9;box-shadow:0 6px 18px rgba(2,6,23,0.08);width:320px;border-radius:10px;overflow:hidden;z-index:60">
+						<div id="notif-list" style="max-height:300px;overflow:auto"></div>
+						<div style="padding:10px;border-top:1px solid #eef2ff;text-align:center;background:#fff"><a id="notif-view-all" href="CityWatch-Admin-Notification.html" style="color:#2563eb;text-decoration:none;font-weight:700">View all</a></div>
+					</div>
+				</div>
+				<div style="display:flex;align-items:center;gap:8px">
+					<div class="user-avatar" id="user-avatar">A</div>
+					<span id="user-name">Admin</span>
+				</div>
+				<button class="logout-btn" onclick="logout()">Logout</button>
+			</div>
+		</div>
+	</header>
+
+	<main class="container">
+		<h1>Reports</h1>
+		<p style="color:#475569">Manage and review reports submitted by users.</p>
+
+		<div style="display:flex;gap:1rem;align-items:center;margin:14px 0">
+			<div style="background:#fff;border-radius:8px;padding:12px 16px;border:1px solid #eef2ff;box-shadow:0 4px 12px rgba(2,6,23,0.04);">
+				<div style="color:#64748b;font-size:.9rem">Total Reports</div>
+				<div id="total-reports" style="font-weight:800;font-size:1.6rem;color:#0f172a;margin-top:6px">0</div>
+			</div>
+			<div style="flex:1;display:flex;gap:.6rem;align-items:center">
+				<input id="search-input" placeholder="Search by ID or title..." style="flex:1;padding:.6rem .9rem;border:1px solid #e2e8f0;border-radius:8px;background:#fff" />
+				<select id="filter-status" class="select"><option value="">All Status</option><option value="new">pending</option><option value="in_progress">in-progress</option><option value="resolved">resolved</option></select>
+				<select id="filter-category" class="select"><option value="">All Category</option><option value="road">Road and Traffic</option><option value="sanitation">Sanitation</option><option value="other">Other</option></select>
+			</div>
+		</div>
+
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th style="width:12%">Report ID</th>
+						<th style="width:44%">Title</th>
+						<th style="width:14%">Date Submitted</th>
+						<th style="width:15%">Category</th>
+						<th style="width:11%">Status</th>
+						<th style="width:14%">Action</th>
+					</tr>
+				</thead>
+				<tbody id="reports-table-body"></tbody>
+			</table>
+			<div style="padding:10px;display:flex;justify-content:space-between;align-items:center">
+				<div id="table-info" style="color:#94a3b8;font-size:.9rem">Showing 0 entries</div>
+				<div id="pagination" style="display:flex;gap:6px;align-items:center"></div>
+			</div>
+		</div>
+
+
+	</main>
+
+<!-- Report Details Modal -->
+<div id="report-modal" style="display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(2,6,23,0.45);align-items:center;justify-content:center;z-index:80">
+	<div style="background:#fff;border-radius:10px;max-width:720px;width:92%;padding:18px;border:1px solid #e6eef9;box-shadow:0 12px 40px rgba(2,6,23,0.2);margin:40px auto;">
+		<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+			<h3 id="modal-title" style="margin:0;font-size:1.05rem;color:#0f172a">Report details</h3>
+			<button onclick="closeReportModal()" style="background:transparent;border:0;font-size:18px;cursor:pointer">✕</button>
+		</div>
+		<div id="modal-body" style="max-height:60vh;overflow:auto;padding-right:6px;color:#334155"></div>
+		<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+			<button id="modal-resolve" class="btn-link">Resolve</button>
+			<button onclick="closeReportModal()" class="btn-link">Close</button>
+		</div>
+	</div>
+</div>
+	<script>
+		function ensureAdmin(){
+			const token = localStorage.getItem('cw_token');
+			const role = localStorage.getItem('cw_user_role');
+			if(!token){ window.location.href='CityWatch-Login-New.html'; return false; }
+			if(role !== 'admin'){ window.location.href='CityWatch-User-Home.html'; return false; }
+			return true;
+		}
+		function logout(){ localStorage.removeItem('cw_token'); localStorage.removeItem('cw_user'); localStorage.removeItem('cw_user_role'); window.location.href='CityWatch-Login-New.html'; }
+		document.addEventListener('DOMContentLoaded', ()=>{
+			if(!ensureAdmin()) return;
+			try{ const user = JSON.parse(localStorage.getItem('cw_user')||'{}'); const name = user.name||'Admin'; document.getElementById('user-name').textContent = name; document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase(); }catch(_){}
+		});
+	</script>
+
+	<script>
+		const API_BASE = (location.origin === 'null' || location.protocol === 'file:') ? 'http://localhost:3000' : '';
+		// expose for other scripts that may reference window.API_BASE
+		window.API_BASE = API_BASE;
+		let reports = []; // full list
+		let page = 1;
+		const pageSize = 10;
+
+		function fmtDate(s){ if(!s) return ''; const d=new Date(s); return d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}); }
+
+		function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+		async function loadAllReports(){
+			try{
+				const token = localStorage.getItem('cw_token');
+				const res = await fetch(`${API_BASE}/api/admin/reports`, { headers:{ 'Authorization': `Bearer ${token}` } });
+				if(!res.ok){ console.error('Failed to load reports'); return; }
+				const data = await res.json();
+				reports = data.reports || data || [];
+				document.getElementById('total-reports').textContent = reports.length;
+				renderTable();
+			}catch(e){ console.error(e); }
+		}
+
+		function applyFilters(list){
+			const q = document.getElementById('search-input').value.trim().toLowerCase();
+			const st = document.getElementById('filter-status').value;
+			const cat = document.getElementById('filter-category').value;
+			let out = list.filter(r=>{
+				if(q && !( (r.referenceNumber||'').toLowerCase().includes(q) || (r.title||'').toLowerCase().includes(q) )) return false;
+				if(st && r.status !== st) return false;
+				if(cat && (r.category||'').toLowerCase().indexOf(cat)===-1) return false;
+				return true;
+			});
+			return out;
+		}
+
+		function renderTable(){
+			const body = document.getElementById('reports-table-body');
+			const filtered = applyFilters(reports);
+			const total = filtered.length;
+			const pages = Math.max(1, Math.ceil(total / pageSize));
+			if(page > pages) page = pages;
+			const start = (page-1)*pageSize; const slice = filtered.slice(start, start+pageSize);
+            if(slice.length===0){ body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:1rem;color:#64748b">No reports found</td></tr>'; }
+			else{
+				body.innerHTML = slice.map(r=>{
+					const statusLabel = (r.status==='new') ? 'pending' : (r.status==='in_progress' ? 'in-progress' : 'resolved');
+					const statusClass = (r.status==='new') ? 'pending' : (r.status==='in_progress' ? 'in-progress' : 'resolved');
+				return `<tr>
+					<td><code>${r.referenceNumber||r._id||''}</code></td>
+					<td>${escapeHtml(r.title||'')}</td>
+					<td>${fmtDate(r.createdAt)}</td>
+					<td>${escapeHtml(r.category||'')}</td>
+					<td>
+						<select class="status-select" onchange="updateReportStatus('${r._id||r.id||r.reportId||r.referenceNumber||''}', this.value)">
+							<option value="new" ${r.status==='new'?'selected':''}>Pending</option>
+							<option value="in_progress" ${r.status==='in_progress'?'selected':''}>In-progress</option>
+							<option value="resolved" ${r.status==='resolved'?'selected':''}>Resolved</option>
+						</select>
+					</td>
+					<td style="text-align:right">
+						<button class="btn-action" onclick="openReportModal('${r._id||r.id||r.reportId||r.referenceNumber||''}')">View Details</button>
+					</td>
+				</tr>`
+				}).join('');
+				// no modal: keep table rows static (no click handlers)
+			}
+
+			document.getElementById('table-info').textContent = `Showing ${Math.min(total, start+1)} to ${Math.min(total, start+slice.length)} of ${total} entries`;
+			renderPagination(pages);
+		}
+
+		function renderPagination(pages){
+			const pdiv = document.getElementById('pagination'); pdiv.innerHTML='';
+			for(let i=1;i<=pages;i++){
+				const btn = document.createElement('button'); btn.textContent = i; btn.style.padding='6px 10px'; btn.style.border='1px solid #e2e8f0'; btn.style.background = (i===page)?'#0f52ba':'#fff'; btn.style.color = (i===page)?'#fff':'#0f172a'; btn.style.borderRadius='6px'; btn.addEventListener('click', ()=>{ page=i; renderTable(); });
+				pdiv.appendChild(btn);
+			}
+		}
+
+		// open details modal
+		function openReportModal(id){
+			// try to find by several possible id forms
+			const rpt = reports.find(r=> (r._id||r.id||r.reportId||r.referenceNumber||'')===id) || reports.find(r=> (r._id||r.id||r.reportId||r.referenceNumber||'')===(id+''));
+			console.log('openReportModal called, id=', id, 'found report=', rpt);
+			const body = document.getElementById('modal-body');
+			if(!rpt){
+				console.warn('openReportModal: report not found for id', id);
+				if(body) body.innerHTML = '<div style="color:#64748b;padding:12px">Report data unavailable</div>';
+				const modal = document.getElementById('report-modal'); if(modal) modal.style.display='flex';
+				return;
+			}
+			document.getElementById('modal-title').textContent = rpt.title || 'Report details';
+			// body already defined above
+			// Build modal content: title, description, photo (if any) and location
+			let photoHtml = '';
+			// try many common fields for an uploaded image
+			const srcRaw = rpt.photoUrl || rpt.photo || (rpt.photos && rpt.photos[0]) || rpt.image || (rpt.attachments && (rpt.attachments[0] && (rpt.attachments[0].url || rpt.attachments[0].path))) || '';
+			let src = '';
+			if(srcRaw){
+				// Resolve to a usable URL:
+				if(/^https?:\/\//i.test(srcRaw)){
+					src = srcRaw;
+				} else if(srcRaw.startsWith('/')){
+					// leading slash: serve from same origin / prefix with API_BASE if provided
+					src = (API_BASE||'') + srcRaw;
+				} else if(srcRaw.indexOf('uploads') !== -1){
+					// contains uploads path already
+					src = (API_BASE? API_BASE + '/' : '') + srcRaw.replace(/^\/+/, '');
+				} else {
+					// assume it's a filename stored under uploads/reports
+					src = (API_BASE? API_BASE : '') + '/uploads/reports/' + srcRaw;
+				}
+				console.log('openReportModal: photo fields', { srcRaw, resolved: src, rpt });
+				// Insert a wrapper and create the image element via DOM to avoid inline onerror quoting issues
+				const photoWrapperId = 'report-photo-' + Math.floor(Math.random()*1000000000);
+				photoHtml = `<div id="${photoWrapperId}" style="margin:12px 0"></div>`;
+			} else {
+				console.log('openReportModal: no photo found on report', rpt);
+			}
+			const locRaw = rpt.location || rpt.address || rpt.addressText || rpt.coords || '';
+			let locationText = '';
+			if(!locRaw) {
+				locationText = '';
+			} else if(typeof locRaw === 'string') {
+				locationText = locRaw;
+			} else if(typeof locRaw === 'object') {
+				// common object shapes: { lat, lng } or { latitude, longitude } or { address }
+				if(('lat' in locRaw) && ('lng' in locRaw)) locationText = `Lat:${locRaw.lat} Lon:${locRaw.lng}`;
+				else if(('latitude' in locRaw) && ('longitude' in locRaw)) locationText = `Lat:${locRaw.latitude} Lon:${locRaw.longitude}`;
+				else if('address' in locRaw) locationText = locRaw.address;
+				else if('formatted' in locRaw) locationText = locRaw.formatted;
+				else locationText = JSON.stringify(locRaw);
+			} else {
+				locationText = String(locRaw);
+			}
+			const titleText = rpt.title || rpt.name || rpt.heading || '';
+			const descText = rpt.description || rpt.details || rpt.body || '';
+			body.innerHTML = `
+				<div style="margin-bottom:8px"><strong>${escapeHtml(rpt.title||'Untitled')}</strong></div>
+				<div style="margin-bottom:8px;color:#64748b">${escapeHtml(rpt.category||'')}</div>
+				<div style="margin-bottom:8px;color:#64748b"><strong>Date:</strong> ${fmtDate(rpt.createdAt)}</div>
+				${photoHtml}
+				<div style="margin-top:8px;white-space:pre-wrap">${escapeHtml(descText || 'No description')}</div>
+				<div style="margin-top:12px;color:#475569"><strong>Location:</strong> ${escapeHtml(locationText||'Unknown')}</div>
+			`;
+
+			// If we created a photo wrapper, populate it with an image element safely
+			if(photoHtml && photoHtml.indexOf('report-photo-')!==-1){
+				try{
+					const wrapper = document.getElementById((photoHtml.match(/id="(report-photo-\d+)"/)||[])[1]);
+					if(wrapper){
+						const img = document.createElement('img');
+						img.src = src;
+						img.alt = 'Report photo';
+						img.style.width = '100%';
+						img.style.maxHeight = '360px';
+						img.style.objectFit = 'cover';
+						img.style.borderRadius = '8px';
+						img.style.border = '1px solid #eef2f8';
+						img.addEventListener('error', function(){ console.error('Report image failed to load', this.src); this.style.display='none'; const p=this.parentNode; if(p) p.insertAdjacentHTML('beforeend','<div style="color:#64748b; padding:8px 0;">Image not available</div>'); });
+						wrapper.appendChild(img);
+					}
+				}catch(e){ console.error('failed to attach image element', e); }
+			}
+
+			// If core fields missing, append raw JSON for debugging
+			if(!titleText && !descText && !locationText){
+				try{
+					const pretty = escapeHtml(JSON.stringify(rpt, null, 2));
+					body.insertAdjacentHTML('beforeend', `<details style="margin-top:12px;color:#64748b"><summary style="cursor:pointer">Show raw report JSON</summary><pre style="white-space:pre-wrap;background:#f8fafc;padding:8px;border-radius:6px;margin-top:8px;overflow:auto">${pretty}</pre></details>`);
+				}catch(e){ console.error('failed to stringify report for debug', e); }
+			}
+			const modal = document.getElementById('report-modal'); modal.style.display='flex';
+			const resolveBtn = document.getElementById('modal-resolve');
+			if(rpt.status==='resolved'){ resolveBtn.style.display='none'; } else { resolveBtn.style.display='inline-block'; resolveBtn.onclick = ()=> resolveReport(id, true); }
+		}
+
+		function closeReportModal(){ document.getElementById('report-modal').style.display='none'; }
+
+		async function resolveReport(id, silent){
+			const token = localStorage.getItem('cw_token');
+			if(!token) return alert('Not authenticated');
+			// resolve actual report id from store
+			const rpt = reports.find(r=> (r._id||r.id||r.reportId||r.referenceNumber||'')===id) || reports.find(r=> (r._id||r.id||r.reportId||r.referenceNumber||'')===(id+''));
+			const realId = rpt? (rpt._id||r.id||r.reportId) : id;
+			try{
+				const res = await fetch(`${API_BASE}/api/admin/reports/${realId}`, { method: 'PATCH', headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+token }, body: JSON.stringify({ status: 'resolved' }) });
+				if(!res.ok){ const tx = await res.text().catch(()=>null); console.error('resolve failed', tx); if(!silent) alert('Failed to resolve report'); return; }
+				// update client copy
+				const idx = reports.findIndex(r=> (r._id||r.id||r.reportId||r.referenceNumber||'')===id || (r._id||r.id||r.reportId||r.referenceNumber||'')===realId);
+				if(idx!==-1) { reports[idx].status = 'resolved'; }
+				renderTable();
+				if(silent){ closeReportModal(); }
+			}catch(e){ console.error(e); if(!silent) alert('Error resolving report'); }
+		}
+
+		// update status from dropdown
+		async function updateReportStatus(id, newStatus){
+			const token = localStorage.getItem('cw_token');
+			if(!token) return alert('Not authenticated');
+			// resolve actual report from store
+			const rpt = reports.find(r=> (r._id||r.id||r.reportId||r.referenceNumber||'')===id) || reports.find(r=> (r._id||r.id||r.reportId||r.referenceNumber||'')===(id+''));
+			const realId = rpt? (rpt._id||r.id||r.reportId) : id;
+			// optimistic UI: store old value and set new one
+			const idx = reports.findIndex(r=> (r._id||r.id||r.reportId||r.referenceNumber||'')===id || (r._id||r.id||r.reportId||r.referenceNumber||'')===realId);
+			const old = idx!==-1? reports[idx].status : null;
+			if(idx!==-1) reports[idx].status = newStatus;
+			renderTable();
+			try{
+				const res = await fetch(`${API_BASE}/api/admin/reports/${realId}`, { method: 'PATCH', headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+token }, body: JSON.stringify({ status: newStatus }) });
+				if(!res.ok){ const txt = await res.text().catch(()=>null); console.error('status update failed', txt); if(idx!==-1) reports[idx].status = old; renderTable(); alert('Failed to update status'); }
+			}catch(e){ console.error(e); if(idx!==-1) reports[idx].status = old; renderTable(); alert('Error updating status'); }
+		}
+
+		// modal removed — reporting table is static and editable only via API or separate admin flows
+
+		// filters
+		document.getElementById('search-input').addEventListener('input', ()=>{ page=1; renderTable(); });
+		document.getElementById('filter-status').addEventListener('change', ()=>{ page=1; renderTable(); });
+		document.getElementById('filter-category').addEventListener('change', ()=>{ page=1; renderTable(); });
+
+		// initial load
+		loadAllReports();
+	</script>
+
+	<script>
+		// Notifications dropdown: fetch up to 5 and show badge + "View all (N)"
+		async function fetchAdminNotifications(){
+			const token = localStorage.getItem('cw_token');
+			if(!token) return {items:[], total:0};
+			try{
+				const res = await fetch(`${API_BASE}/api/admin/notifications?limit=50`, { headers:{ Authorization: 'Bearer '+token } });
+				if(!res.ok) return {items:[], total:0};
+				const data = await res.json();
+				return {items: data.notifications||[], total: data.total||(data.notifications?data.notifications.length:0)};
+			}catch(e){ console.error('notif fetch',e); return {items:[], total:0}; }
+		}
+
+		function timeAgo(iso){ if(!iso) return ''; const d=new Date(iso); const diff=(Date.now()-d.getTime())/1000; if(diff<60) return 'just now'; if(diff<3600) return Math.floor(diff/60)+'m'; if(diff<86400) return Math.floor(diff/3600)+'h'; return d.toLocaleDateString(); }
+
+		function renderNotifItems(list, total){
+			const container = document.getElementById('notif-list');
+			container.innerHTML = '';
+			const itemsToShow = list.slice(0,5);
+			if(itemsToShow.length===0){ container.innerHTML = '<div style="padding:14px;color:#64748b;text-align:center">No notifications</div>'; }
+			for(const it of itemsToShow){
+				const div = document.createElement('div');
+				div.style.padding='10px'; div.style.borderBottom='1px solid #f1f5f9'; div.style.display='flex'; div.style.gap='10px'; div.style.alignItems='center';
+				const ava = document.createElement('div'); ava.style.width='36px'; ava.style.height='36px'; ava.style.borderRadius='50%'; ava.style.background='#eef2ff'; ava.style.display='flex'; ava.style.alignItems='center'; ava.style.justifyContent='center'; ava.style.color='#2563eb'; ava.style.fontWeight='700'; ava.textContent = (it.data && it.data.userName)? it.data.userName.charAt(0).toUpperCase() : 'N';
+				const body = document.createElement('div'); body.style.flex='1'; body.innerHTML = '<div style="font-style:italic;color:#0f172a">'+(it.message||'New report')+'</div>';
+				const time = document.createElement('div'); time.style.fontSize='12px'; time.style.color='#64748b'; time.textContent = timeAgo(it.createdAt);
+				div.appendChild(ava); div.appendChild(body); div.appendChild(time);
+				// data-report-id
+				const reportId = it.reportId || (it.data && (it.data.reportId || it.data.id || it.data._id)) || '';
+				if(reportId){
+					div.setAttribute('data-report-id', reportId);
+					div.style.cursor='pointer';
+					div.addEventListener('click', async ()=>{
+						const nid = it.id || it._id;
+						const token = localStorage.getItem('cw_token');
+						try{
+							if(nid){
+								await fetch(`${API_BASE}/api/admin/notifications/${nid}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization': 'Bearer '+token }, body: JSON.stringify({ read:true }) }).catch(()=>{});
+							}
+						}catch(e){ console.error(e); }
+						// Close dropdown and refresh notifications — do not open details
+						const dd = document.getElementById('notif-dropdown'); if(dd) dd.style.display='none';
+						try{ await refreshNotifs(); }catch(e){ console.error('refresh after notif click', e); }
+					});
+				}
+				container.appendChild(div);
+			}
+			const viewAll = document.getElementById('notif-view-all');
+			if(total>5){ viewAll.style.display='inline'; viewAll.textContent = 'View all ('+total+')'; } else { viewAll.style.display='none'; }
+		}
+
+		async function refreshNotifs(){
+			const {items,total} = await fetchAdminNotifications();
+			const unread = items.filter(i=>!i.read).length;
+			const badge = document.getElementById('notif-badge');
+			if(unread>0){ badge.style.display='inline'; badge.textContent = unread>99? '99+':unread; } else { badge.style.display='none'; }
+			renderNotifItems(items,total);
+		}
+
+		document.addEventListener('click', (e)=>{
+			const btn = document.getElementById('notif-btn'); const dd = document.getElementById('notif-dropdown');
+			if(btn && btn.contains(e.target)){ dd.style.display = (dd.style.display==='none')? 'block':'none'; if(dd.style.display==='block') refreshNotifs(); return; }
+			if(dd && !dd.contains(e.target)) dd.style.display='none';
+		});
+
+		// initial load
+		setTimeout(refreshNotifs, 300);
+		setInterval(refreshNotifs, 30000);
+	</script>
+</body>
+</html>

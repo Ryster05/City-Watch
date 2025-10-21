@@ -2,6 +2,8 @@ import express from 'express';
 import { authenticateAdmin } from '../middleware/auth.js';
 import Report from '../models/Report.js';
 import User from '../models/User.js';
+import Notification from '../models/Notification.js';
+import bcrypt from 'bcryptjs';
 
 const router = express.Router();
 
@@ -175,6 +177,49 @@ router.get('/stats', authenticateAdmin, async (req, res) => {
   }
 });
 
+// Notifications
+router.get('/notifications', authenticateAdmin, async (req, res) => {
+  try {
+    const { page = 1, limit = 50, unreadOnly } = req.query;
+    const skip = (page - 1) * limit;
+    const filter = {};
+    if (unreadOnly === 'true') filter.read = false;
+
+    const notifications = await Notification.find(filter).sort({ createdAt: -1 }).skip(skip).limit(parseInt(limit));
+    const total = await Notification.countDocuments(filter);
+
+    res.json({
+      notifications: notifications.map(n => ({
+        id: n._id,
+        message: n.message,
+        type: n.type,
+        reportId: n.reportId,
+        referenceNumber: n.referenceNumber,
+        data: n.data,
+        read: n.read,
+        createdAt: n.createdAt,
+      })),
+      pagination: { currentPage: parseInt(page), totalPages: Math.ceil(total / limit), total }
+    });
+  } catch (err) {
+    console.error('Get notifications error', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+router.patch('/notifications/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { read } = req.body;
+    const notif = await Notification.findByIdAndUpdate(id, { read: !!read }, { new: true });
+    if (!notif) return res.status(404).json({ message: 'Notification not found' });
+    res.json({ message: 'Notification updated', notification: { id: notif._id, read: notif.read } });
+  } catch (err) {
+    console.error('Update notification error', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 // Get all users (admin only)
 router.get('/users', authenticateAdmin, async (req, res) => {
   try {
@@ -212,6 +257,47 @@ router.get('/users', authenticateAdmin, async (req, res) => {
     });
   } catch (err) {
     console.error('Get users error:', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Create a new user (admin only)
+router.post('/users', authenticateAdmin, async (req, res) => {
+  try {
+    const { name, email, password, role = 'user', isActive = true } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email and password are required' });
+    }
+
+    const existing = await User.findOne({ email });
+    if (existing) {
+      return res.status(409).json({ message: 'Email already in use' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(password, salt);
+
+    const user = await User.create({ name, email, passwordHash, role, isActive });
+
+    res.status(201).json({
+      message: 'User created',
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, isActive: user.isActive }
+    });
+  } catch (err) {
+    console.error('Create user error:', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Delete a user (admin only)
+router.delete('/users/:userId', authenticateAdmin, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const user = await User.findByIdAndDelete(userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    res.json({ message: 'User deleted' });
+  } catch (err) {
+    console.error('Delete user error:', err);
     res.status(500).json({ message: 'Internal server error' });
   }
 });
@@ -259,3 +345,4 @@ router.patch('/users/:userId', authenticateAdmin, async (req, res) => {
 });
 
 export default router;
+

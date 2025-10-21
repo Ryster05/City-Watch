@@ -110,7 +110,7 @@ function checkAuthStatus() {
   if (token) {
     // Redirect based on role
     if (userRole === 'admin') {
-      window.location.href = 'CityWatch-Admin-Home.html';
+      window.location.href = 'CityWatch-Admin-Dashboard.html';
     } else {
       window.location.href = 'CityWatch-User-Home.html';
     }
@@ -167,7 +167,7 @@ if (loginForm) {
       // Redirect based on role
       setTimeout(() => {
         if (data.user.role === 'admin') {
-          window.location.href = 'CityWatch-Admin-Home.html';
+          window.location.href = 'CityWatch-Admin-Dashboard.html';
         } else {
           window.location.href = 'CityWatch-User-Home.html';
         }
@@ -244,7 +244,7 @@ if (signupForm) {
       // Redirect based on role
       setTimeout(() => {
         if (selectedRole === 'admin') {
-          window.location.href = 'CityWatch-Admin-Home.html';
+          window.location.href = 'CityWatch-Admin-Dashboard.html';
         } else {
           window.location.href = 'CityWatch-User-Home.html';
         }

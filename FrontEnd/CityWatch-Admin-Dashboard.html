@@ -10,16 +10,32 @@
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f4f6fa; color:#1e293b; }
 
     /* Header (reuse admin styles) */
-    .header { background:#fff; border-bottom:1px solid #e2e8f0; padding: 1rem 0; }
-    .header-content { max-width:1200px; margin:0 auto; padding:0 2rem; display:flex; justify-content:space-between; align-items:center; }
-    .logo { display:flex; align-items:center; gap:.5rem; color:#2563eb; font-weight:700; font-size:1.5rem; text-decoration:none; }
+  .header { background:#fff; border-bottom:1px solid #e2e8f0; padding: 12px 0; }
+  .header-content { max-width:1200px; margin:0 auto; padding:0 20px; display:grid; grid-template-columns: auto 1fr auto; align-items:center; gap:12px; }
+  .logo { display:flex; align-items:center; gap:.5rem; color:#2563eb; font-weight:700; font-size:1.05rem; text-decoration:none; }
     .logo i { font-size:2rem; }
-    .admin-nav { display:flex; gap:2rem; align-items:center; }
-    .admin-nav a { color:#374151; text-decoration:none; font-weight:500; }
-    .admin-nav a.active, .admin-nav a:hover { color:#2563eb; }
-    .user-menu { display:flex; align-items:center; gap:1rem; }
-    .user-avatar { width:32px; height:32px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; }
-    .logout-btn { background:#2563eb; color:#fff; border:none; border-radius:6px; padding:.5rem 1rem; cursor:pointer; font-weight:500; }
+  .admin-nav { display:flex; justify-content:center; gap:26px; align-items:center; }
+  .admin-nav a { color:#374151; text-decoration:none; font-weight:600; padding:6px 8px; border-radius:6px; font-size:0.95rem }
+  .admin-nav a.active, .admin-nav a:hover { color:#2563eb; background:rgba(37,99,235,0.04); }
+  .user-menu { display:flex; align-items:center; gap:12px; justify-self:end }
+  .user-menu .icon { color:#334155; font-size:18px; padding:6px; border-radius:8px; }
+  /* Notification bell */
+  .notif-btn { position:relative; background:transparent; border:none; cursor:pointer; padding:6px; border-radius:8px; }
+  .notif-badge { position:absolute; top:2px; right:2px; background:#ef4444; color:#fff; font-size:11px; padding:2px 6px; border-radius:999px; font-weight:700; display:inline-block; min-width:18px; text-align:center }
+  .notif-dropdown { position:absolute; right:0; top:48px; width:360px; max-height:420px; overflow:auto; background:#fff; border:1px solid #e6eef8; box-shadow:0 12px 40px rgba(2,6,23,0.16); border-radius:12px; display:none; z-index:1200; padding:8px }
+  .notif-dropdown.active { display:block }
+  .notif-item { padding:12px 10px; border-bottom:1px solid #eef2f7; display:flex; gap:10px; align-items:center }
+  .notif-item.unread { background:#f0f8ff }
+  .notif-avatar { width:40px; height:40px; border-radius:50%; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0 }
+  .notif-body { flex:1; padding:0 10px }
+  .notif-body .meta { color:#0f172a; font-style:italic; font-weight:500 }
+  .notif-body .divider { height:8px }
+  .notif-time { color:#94a3b8; font-size:12px; white-space:nowrap }
+  .notif-actions { display:flex; gap:8px; align-items:center }
+  .notif-footer { display:flex; justify-content:flex-end; padding:8px 6px 2px; }
+  .notif-footer a { color:#2563eb; text-decoration:none; font-weight:600 }
+  .user-avatar { width:36px; height:36px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .logout-btn { background:#2a65f5; color:#fff; border:none; border-radius:999px; padding:8px 12px; cursor:pointer; font-weight:600; }
 
     /* Main */
     .container { max-width:1200px; margin: 1.25rem auto 2rem; padding: 0 2rem; }
@@ -54,6 +70,7 @@
     .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); align-items:center; justify-content:center; padding:1rem; z-index:1000; }
     .modal.active { display:flex; }
     .modal-card { background:#fff; border-radius:12px; max-width:720px; width:100%; box-shadow:0 10px 30px rgba(0,0,0,.2); overflow:hidden; }
+    .modal-card.highlight { box-shadow: 0 12px 50px rgba(37,99,235,0.28); transform: translateY(-6px); transition: transform .24s ease, box-shadow .24s ease; }
     .modal-head { display:flex; justify-content:space-between; align-items:center; padding:1rem 1.25rem; border-bottom:1px solid #e5e7eb; }
     .modal-title { font-weight:800; color:#1e293b; }
     .close-btn { background:none; border:1px solid #e2e8f0; border-radius:8px; padding:.35rem .6rem; cursor:pointer; }
@@ -68,22 +85,29 @@
 
     @media (max-width:768px){ .toolbar { flex-direction:column; align-items:stretch; } }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <header class="header">
     <div class="header-content">
-      <a href="CityWatch-Admin-Home.html" class="logo"><i class='bx bxs-building'></i>City Watch</a>
+  <a href="CityWatch-Admin-Dashboard.html" class="logo"><i class='bx bxs-building'></i>City Watch</a>
       <nav class="admin-nav">
-        <a href="CityWatch-Admin-Home.html">Home</a>
-        <a href="#" class="active">Dashboard</a>
-        <a href="CityWatch-Admin-Dashboard.html#users">User Management</a>
-        <a href="CityWatch-Admin-About.html">About</a>
+        <a href="CityWatch-Admin-Dashboard.html" class="active">Dashboard</a>
+        <a href="CityWatch-Admin-Reports.html">Reports</a>
+        <a href="CityWatch-Admin-User.html">Users</a>
+        <a href="CityWatch-Admin-Analytics.html">Analytics</a>
       </nav>
-      <div class="user-menu">
-          <div class="user-avatar" id="user-avatar">A</div>
-          <span id="user-name">Admin</span>
-        <button class="logout-btn" onclick="logout()">Logout</button>
-      </div>
+        <div class="user-menu">
+            <div style="position:relative">
+              <button id="notif-btn" class="notif-btn" title="Notifications"><i class='bx bx-bell' style="font-size:20px;color:#334155"></i><span id="notif-count" class="notif-badge" style="display:none">0</span></button>
+              <div id="notif-dropdown" class="notif-dropdown" aria-hidden="true"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="user-avatar" id="user-avatar">A</div>
+              <span id="user-name">Admin</span>
+            </div>
+          <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
     </div>
   </header>
 
@@ -94,6 +118,14 @@
       <div class="stat"><h4>Pending:</h4><small>Last 30 days</small><div class="num" id="stat-pending">0</div></div>
       <div class="stat"><h4>In-progress:</h4><small>Last 30 days</small><div class="num" id="stat-inprog">0</div></div>
       <div class="stat"><h4>Resolved:</h4><small>Last 30 days</small><div class="num" id="stat-resolved">0</div></div>
+    </section>
+
+    <!-- Weekly chart -->
+    <section style="margin:18px 0;">
+      <div class="table-wrap" style="padding:18px;">
+        <h3 style="margin:0 0 12px;color:#1e40af;font-weight:700">Weekly Report Submission</h3>
+        <div style="height:260px;"><canvas id="weeklyChart"></canvas></div>
+      </div>
     </section>
 
     <div class="toolbar">
@@ -107,6 +139,7 @@
         </div>
 
     <div class="table-wrap">
+      <h3 style="margin:0 0 12px;color:#1e40af;font-weight:700">Recent Reports</h3>
       <table>
         <thead>
           <tr>
@@ -122,38 +155,7 @@
     </div>
   </main>
 
-  <!-- User Management -->
-  <main class="container" id="users">
-    <h2 class="page-title">User Management</h2>
-    <div class="toolbar">
-      <div class="search"><input type="text" id="user-search" placeholder="Search by name or email..." /></div>
-      <select id="user-role-filter" class="select">
-        <option value="">All roles</option>
-        <option value="admin">Admin</option>
-        <option value="user">User</option>
-      </select>
-      <select id="user-status-filter" class="select">
-        <option value="">All status</option>
-        <option value="active">Active</option>
-        <option value="inactive">Inactive</option>
-      </select>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:22%">Name</th>
-            <th style="width:28%">Email</th>
-            <th style="width:12%">Role</th>
-            <th style="width:12%">Status</th>
-            <th style="width:14%">Joined</th>
-            <th style="width:12%">Action</th>
-          </tr>
-        </thead>
-        <tbody id="users-body"></tbody>
-      </table>
-    </div>
-  </main>
+  <!-- User Management removed -->
 
   <!-- Details Modal -->
   <div id="details-modal" class="modal" aria-hidden="true">
@@ -211,49 +213,131 @@
     }
     const API_BASE = (location.origin === 'null' || location.protocol === 'file:') ? 'http://localhost:3000' : '';
 
-    async function loadReports(){
+  // In-memory store for reports
+  let reportsStore = [];
+
+  async function loadReports(){
       try{
         const token = localStorage.getItem('cw_token');
-        const res = await fetch(`${API_BASE}/api/admin/reports`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if(!res.ok){ console.error(data); return; }
-        const reports = (data.reports || []);
 
-        // stats
-        const last30 = (d)=> true; // backend already filters by admin as needed; keep simple
-        document.getElementById('stat-total').textContent = reports.length;
-        document.getElementById('stat-pending').textContent = reports.filter(r=>r.status==='new').length;
-        document.getElementById('stat-inprog').textContent = reports.filter(r=>r.status==='in_progress').length;
-        document.getElementById('stat-resolved').textContent = reports.filter(r=>r.status==='resolved').length;
+        // 1) Try to fetch recent reports server-side (limit=10, newest first)
+        let recent = [];
+        try{
+          const rres = await fetch(`${API_BASE}/api/admin/reports?limit=10&sort=-createdAt`, { headers: { 'Authorization': `Bearer ${token}` } });
+          if(rres.ok){ const rdata = await rres.json(); recent = rdata.reports || rdata || []; }
+        }catch(e){ console.warn('recent fetch failed', e); }
 
-        renderTable(reports);
+        // 2) Try to fetch summary counts from a summary endpoint (optional on server)
+        let totalCount = null, pending = null, inprog = null, resolved = null;
+        try{
+          const sres = await fetch(`${API_BASE}/api/admin/reports/summary`, { headers: { 'Authorization': `Bearer ${token}` } });
+          if(sres.ok){ const s = await sres.json(); totalCount = s.total || s.count || null; pending = s.pending || s.new || 0; inprog = s.in_progress || s.inprog || 0; resolved = s.resolved || 0; }
+        }catch(e){ /* summary not available */ }
 
-        // wire search/filter
-        document.getElementById('search-id').addEventListener('input', (e)=>{
-          const q = e.target.value.trim().toLowerCase();
-          const filtered = reports.filter(r => (r.referenceNumber||'').toLowerCase().includes(q));
-          renderTable(applyStatusFilter(filtered));
-        });
-        document.getElementById('filter-status').addEventListener('change', ()=>{
-          const q = document.getElementById('search-id').value.trim().toLowerCase();
-          const filtered = reports.filter(r => (r.referenceNumber||'').toLowerCase().includes(q));
-          renderTable(applyStatusFilter(filtered));
-        });
-
-        function applyStatusFilter(list){
-          const s = document.getElementById('filter-status').value;
-          if(!s) return list;
-          if(s==='in_progress') return list.filter(r=>r.status==='in_progress');
-          return list.filter(r=>r.status===s);
+        // 3) If summary endpoint not available, fall back to fetching all reports to compute stats
+        if(totalCount === null){
+          try{
+            const fres = await fetch(`${API_BASE}/api/admin/reports`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if(fres.ok){ const fdata = await fres.json(); const all = fdata.reports || fdata || [];
+              totalCount = Array.isArray(all) ? all.length : 0;
+              pending = (all || []).filter(r=>r.status==='new').length;
+              inprog = (all || []).filter(r=>r.status==='in_progress').length;
+              resolved = (all || []).filter(r=>r.status==='resolved').length;
+            }
+          }catch(e){ console.warn('fallback stats fetch failed', e); }
         }
 
+        // Update store for quick access: store recent results (if server returned recent), otherwise full fetch result will be used
+        reportsStore = recent.slice();
+
+        // Update stats UI (use computed values or 0 fallback)
+        document.getElementById('stat-total').textContent = totalCount !== null ? totalCount : (reportsStore.length || 0);
+        document.getElementById('stat-pending').textContent = pending !== null ? pending : 0;
+        document.getElementById('stat-inprog').textContent = inprog !== null ? inprog : 0;
+        document.getElementById('stat-resolved').textContent = resolved !== null ? resolved : 0;
+
+        // Render recent reports (server returned up to 10)
+            renderTable(reportsStore.slice(0,10));
+
+            // Start polling for recent reports every 10s to simulate real-time
+            if(window.__recentReportsPolling !== true){
+              window.__recentReportsPolling = true;
+              setInterval(async ()=>{
+                try{
+                  const token = localStorage.getItem('cw_token');
+                  const rres = await fetch(`${API_BASE}/api/admin/reports?limit=10&sort=-createdAt`, { headers: { 'Authorization': `Bearer ${token}` } });
+                  if(!rres.ok) return;
+                  const rdata = await rres.json();
+                  const latest = rdata.reports || rdata || [];
+                  // compare ids/referenceNumbers
+                  const currIds = new Set(reportsStore.map(r=>r.id||r._id||r.referenceNumber));
+                  const newestId = latest.length? (latest[0].id||latest[0]._id||latest[0].referenceNumber) : null;
+                  if(newestId && !currIds.has(newestId)){
+                    // update store and re-render
+                    reportsStore = latest.slice();
+                    renderTable(reportsStore.slice(0,10));
+                    // bump notification refresh too
+                    refreshNotifications().catch(()=>{});
+                  }
+                }catch(e){ console.warn('recent poll error', e); }
+              }, 10000);
+            }
+        // Render weekly chart: compute counts for the last 7 days.
+        try{
+          const counts = [0,0,0,0,0,0,0];
+          const labels = [];
+          const today = new Date();
+          // build labels for last 7 days (weekday short names)
+          for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(today.getDate()-i); labels.push(d.toLocaleDateString('en-US',{weekday:'short'})); }
+          const start = new Date(); start.setDate(today.getDate()-6); start.setHours(0,0,0,0);
+
+          // Try to use server data for accuracy. Prefer a full list from the server; fallback to reportsStore (recent) if server endpoints are limited.
+          let sourceReports = [];
+          try{
+            const token = localStorage.getItem('cw_token');
+            const resp = await fetch(`${API_BASE}/api/admin/reports`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if(resp.ok){ const d = await resp.json(); sourceReports = d.reports || d || []; }
+          }catch(err){
+            // ignore - will fallback to in-memory recent list
+            sourceReports = reportsStore.slice();
+          }
+
+          if(!sourceReports || sourceReports.length===0){ sourceReports = reportsStore.slice(); }
+
+          sourceReports.forEach(r=>{
+            try{
+              const t = new Date(r.createdAt || r.createdAt || r.createdAt);
+              if(isNaN(t)) return;
+              const diff = Math.floor((t - start)/(1000*60*60*24));
+              if(diff>=0 && diff<7) counts[diff]++;
+            }catch(err){ /* skip malformed dates */ }
+          });
+          renderWeeklyChart(labels, counts);
+        }catch(e){ console.error('chart error', e); }
+
+    // (listeners are attached once on DOMContentLoaded)
       }catch(err){ console.error('loadReports error', err); }
     }
 
     function fmtDate(s){ const d = new Date(s); return d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }); }
     function escapeHtml(t){ const div = document.createElement('div'); div.textContent = t||''; return div.innerHTML; }
+
+    // Chart helper
+    let weeklyChart = null;
+    function renderWeeklyChart(labels, data){
+      try{
+        const ctx = document.getElementById('weeklyChart').getContext('2d');
+        if(weeklyChart) weeklyChart.destroy();
+        weeklyChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{ label: 'Reports', data: data, fill:true, borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,0.08)', tension:0.35 }]
+          },
+          options: { plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true } } }
+        });
+      }catch(e){ console.error('renderWeeklyChart error', e); }
+    }
 
     function renderTable(rows){
       const tbody = document.getElementById('reports-body');
@@ -325,7 +409,9 @@
         const token = localStorage.getItem('cw_token');
         const newStatus = document.getElementById('details-status-select').value;
         const newNotes = document.getElementById('details-notes-input').value;
-        const response = await fetch(`${API_BASE}/api/admin/reports/${currentDetails.id}`, {
+        const reportId = (typeof currentDetails === 'string') ? currentDetails : (currentDetails.id || currentDetails._id || currentDetails.reportId);
+        if(!reportId){ alert('Unable to determine report id'); return; }
+        const response = await fetch(`${API_BASE}/api/admin/reports/${reportId}`, {
           method:'PATCH',
           headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({ status:newStatus, adminNotes:newNotes })
@@ -339,6 +425,14 @@
       }catch(err){ console.error(err); alert('Network error'); }
     });
 
+    function filterReports(){
+      const q = document.getElementById('search-id').value.trim().toLowerCase();
+      const s = document.getElementById('filter-status').value;
+      let list = reportsStore.filter(r => (r.referenceNumber||'').toLowerCase().includes(q) || (r.title||'').toLowerCase().includes(q));
+      if(s){ if(s==='in_progress') list = list.filter(r=>r.status==='in_progress'); else list = list.filter(r=>r.status===s); }
+      renderTable(list);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       if (!ensureAdmin()) return;
       try {
@@ -347,82 +441,174 @@
         document.getElementById('user-name').textContent = name;
         document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
       } catch(_) {}
+      // Attach listeners once
+      const searchInput = document.getElementById('search-id');
+      const statusSelect = document.getElementById('filter-status');
+      searchInput && searchInput.addEventListener('input', filterReports);
+      statusSelect && statusSelect.addEventListener('change', filterReports);
+      const userSearch = document.getElementById('user-search');
+      userSearch && userSearch.addEventListener('input', ()=>{ /* user search removed */ });
+      // user filters removed
+
       loadReports();
-      loadUsers();
+      // if opened with ?openReport=<id>, open modal for that report after load
+      const params = new URLSearchParams(window.location.search);
+      const openId = params.get('openReport');
+      if(openId){
+        // wait for reports to load
+        setTimeout(async ()=>{
+          const rep = reportsStore.find(r => (r.id==openId || r._id==openId || r.referenceNumber==openId || r.referenceNumber==decodeURIComponent(openId)));
+          if(rep){ openDetails({ ref: rep.referenceNumber || rep.reference, id: rep.id || rep._id || rep.reportId, title: rep.title, status: rep.status, date: fmtDate(rep.createdAt), reporter: (rep.reportedBy && rep.reportedBy.name) || 'Anonymous', location: rep.address || '', description: rep.description || '', notes: rep.adminNotes || '' }); }
+          else {
+            // try to fetch the report by id from API
+            try{
+              const token = localStorage.getItem('cw_token');
+              const resp = await fetch(`${API_BASE}/api/admin/reports/${encodeURIComponent(openId)}`, { headers:{ 'Authorization': `Bearer ${token}` } });
+              if(resp.ok){ const data = await resp.json(); const r = data.report || data; if(r) openDetails({ ref: r.referenceNumber || r.reference, id: r.id || r._id || r.reportId, title: r.title, status: r.status, date: fmtDate(r.createdAt), reporter: (r.reportedBy && r.reportedBy.name) || 'Anonymous', location: r.address || '', description: r.description || '', notes: r.adminNotes || '' }); }
+            }catch(e){ console.error('openReport fetch', e); }
+          }
+        }, 800);
+      }
     });
 
-    // User Management logic
-    let allUsers = [];
-    async function loadUsers(){
+    // User management removed from the dashboard
+
+    // --- Notifications ---
+    // fetch notifications and return both items and total
+    async function fetchNotifications(){
       try{
         const token = localStorage.getItem('cw_token');
-        const res = await fetch(`${API_BASE}/api/admin/users`, { headers:{ 'Authorization': `Bearer ${token}` } });
+        const res = await fetch(`${API_BASE}/api/admin/notifications?limit=50`, { headers:{ 'Authorization': `Bearer ${token}` } });
+        if(!res.ok) return { items:[], total:0 };
         const data = await res.json();
-        if(!res.ok){ console.error(data); return; }
-        allUsers = data.users || [];
-        renderUsers(allUsers);
-        document.getElementById('user-search').addEventListener('input', filterUsers);
-        document.getElementById('user-role-filter').addEventListener('change', filterUsers);
-        document.getElementById('user-status-filter').addEventListener('change', filterUsers);
-      }catch(e){ console.error('loadUsers error', e); }
+        const items = data.notifications || data || [];
+        const total = (typeof data.total === 'number') ? data.total : (Array.isArray(items) ? items.length : 0);
+        return { items, total };
+      }catch(e){ console.error('fetchNotifications', e); return { items:[], total:0 }; }
     }
 
-    function filterUsers(){
-      const q = document.getElementById('user-search').value.trim().toLowerCase();
-      const role = document.getElementById('user-role-filter').value;
-      const status = document.getElementById('user-status-filter').value;
-      let list = allUsers.filter(u => (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q));
-      if(role) list = list.filter(u => u.role === role);
-      if(status){
-        const active = status === 'active';
-        list = list.filter(u => !!u.isActive === active);
-      }
-      renderUsers(list);
+    function timeAgo(iso){
+      if(!iso) return '';
+      const diff = Math.floor((Date.now() - new Date(iso))/1000);
+      if(diff < 10) return 'just now';
+      if(diff < 60) return `${diff}s`;
+      if(diff < 3600) return `${Math.floor(diff/60)}m`;
+      if(diff < 86400) return `${Math.floor(diff/3600)}h`;
+      return new Date(iso).toLocaleString();
     }
 
-    function renderUsers(list){
-      const tbody = document.getElementById('users-body');
-      if(!list || list.length===0){
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:1rem; color:#64748b;">No users found</td></tr>';
-        return;
-      }
-      tbody.innerHTML = list.map(u => {
-        const roleBadge = u.role === 'admin' ? '<span class="badge resolved">admin</span>' : '<span class="badge in-progress">user</span>';
-        const statusBadge = u.isActive ? '<span class="badge resolved">active</span>' : '<span class="badge pending">inactive</span>';
-        const joined = u.createdAt ? fmtDate(u.createdAt) : '';
-        return `<tr>
-          <td>${escapeHtml(u.name)}</td>
-          <td>${escapeHtml(u.email)}</td>
-          <td>${roleBadge}</td>
-          <td>${statusBadge}</td>
-          <td>${joined}</td>
-          <td>
-            <a href="#" class="btn-link" data-user-id="${u.id || u._id}" data-action="remove">Remove</a>
-          </td>
-        </tr>`
+    function renderNotifDropdown(items, total){
+      const dd = document.getElementById('notif-dropdown');
+      if(!dd) return;
+      if(!items || items.length===0){ dd.innerHTML = '<div class="notif-item"><div class="notif-body"><div class="meta muted">No notifications</div></div></div>'; return; }
+      const itemsToShow = items.slice(0,5);
+      dd.innerHTML = itemsToShow.map(n=>{
+        const cls = n.read ? '' : 'unread';
+        const t = timeAgo(n.createdAt);
+        const avatar = (n.data && n.data.reporter && n.data.reporter.name) ? escapeHtml((n.data.reporter.name||'').charAt(0).toUpperCase()) : (n.data && n.data.userName ? escapeHtml((n.data.userName||'').charAt(0).toUpperCase()) : 'A');
+        const reportId = n.reportId || (n.data && (n.data.reportId || n.data.id || n.data._id)) || '';
+        return `<div class="notif-item ${cls}" data-id="${n.id}" data-report-id="${reportId}">
+          <div class="notif-avatar">${avatar}</div>
+          <div class="notif-body">
+            <div class="meta">${escapeHtml(n.message)}</div>
+            <div class="divider"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+            <div class="notif-time">${t}</div>
+          </div>
+        </div>`;
       }).join('');
+      // footer: show View all with total when more than 5
+      const footerCount = total || items.length || 0;
+      const footerText = footerCount > 5 ? `View all (${footerCount})` : 'View all';
+      const footerStyle = footerCount > 5 ? '' : 'display:none';
+      dd.innerHTML += `<div class="notif-footer"><a id="notif-viewall" href="CityWatch-Admin-Notification.html" style="${footerStyle}">${footerText}</a></div>`;
 
-      tbody.querySelectorAll('a[data-action="remove"]').forEach(a => {
-        a.addEventListener('click', async (e)=>{
-          e.preventDefault();
-          const id = a.getAttribute('data-user-id');
-          if(!id) return;
-          if(!confirm('Remove this account?')) return;
+      // attach click handler to each notification: mark read only (no details shown)
+      dd.querySelectorAll('.notif-item').forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const nid = item.getAttribute('data-id');
           const token = localStorage.getItem('cw_token');
-          // try DELETE, fallback to PATCH isActive=false
-          let ok = false; let data;
           try{
-            let res = await fetch(`${API_BASE}/api/admin/users/${id}`, { method:'DELETE', headers:{ 'Authorization': `Bearer ${token}` } });
-            data = await res.json(); ok = res.ok;
-            if(!ok){
-              res = await fetch(`${API_BASE}/api/admin/users/${id}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ isActive:false }) });
-              data = await res.json(); ok = res.ok;
-            }
-          }catch(err){ console.error(err); }
-          if(!ok){ alert((data && data.message) || 'Failed to remove user'); return; }
-          loadUsers();
+            // mark as read
+            if(nid){ await fetch(`${API_BASE}/api/admin/notifications/${nid}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ read:true }) }).catch(()=>{}); }
+          }catch(e){ console.error('mark read', e); }
+          // close dropdown
+          if(dd){ dd.classList.remove('active'); dd.setAttribute('aria-hidden','true'); }
+          // only mark as read and refresh the notification list (do not open details)
+          await refreshNotifications();
         });
       });
+    }
+
+    async function refreshNotifications(){
+      const { items, total } = await fetchNotifications();
+      const unread = Array.isArray(items) ? items.filter(i=>!i.read).length : 0;
+      const badge = document.getElementById('notif-count');
+      if(badge){ if(unread>0){ badge.style.display='inline-block'; badge.textContent = unread>99? '99+': unread; } else { badge.style.display='none'; } }
+      renderNotifDropdown(items, total);
+    }
+
+    // toggle dropdown
+    const notifBtn = document.getElementById('notif-btn');
+    const notifDropdown = document.getElementById('notif-dropdown');
+    if(notifBtn){
+      notifBtn.addEventListener('click', async (e)=>{
+        e.stopPropagation();
+        const active = notifDropdown.classList.toggle('active');
+        notifDropdown.setAttribute('aria-hidden', active? 'false':'true');
+        if(active) await refreshNotifications();
+      });
+    }
+    // close when clicking outside
+    document.addEventListener('click', (e)=>{ if(notifDropdown && !notifDropdown.contains(e.target) && e.target !== notifBtn){ notifDropdown.classList.remove('active'); notifDropdown.setAttribute('aria-hidden','true'); } });
+
+    // poll every 30s
+    setInterval(()=>{ refreshNotifications().catch(()=>{}); }, 30000);
+    // initial load
+    refreshNotifications().catch(()=>{});
+    
+    // --- Preview modal and toast helpers ---
+    function createPreviewModal(){
+      if(document.getElementById('preview-modal')) return;
+      const modal = document.createElement('div'); modal.id='preview-modal'; modal.className='modal'; modal.setAttribute('aria-hidden','true');
+      modal.innerHTML = `
+      <div class="modal-card">
+        <div class="modal-head"><div class="modal-title" id="preview-title">Report Preview</div><button class="close-btn" id="preview-close">Close</button></div>
+        <div class="modal-body">
+          <div style="margin-bottom:.5rem;color:#64748b;font-size:.95rem"><strong id="preview-ref"></strong></div>
+          <div style="margin:.5rem 0"><strong>Title</strong><div id="preview-title-text" style="margin-top:.35rem;color:#374151"></div></div>
+          <div style="margin:.5rem 0"><strong>Description</strong><div id="preview-desc" style="margin-top:.35rem;color:#374151"></div></div>
+          <div style="margin:.5rem 0" class="meta"><div><i class='bx bx-calendar'></i><span id="preview-date"></span></div><div><i class='bx bx-user'></i><span id="preview-reporter"></span></div><div><i class='bx bx-map'></i><span id="preview-location"></span></div></div>
+          <div style="margin-top:1rem"><strong>Status</strong><div id="preview-status" style="margin-top:.35rem"></div></div>
+          <div style="margin-top:.6rem"><strong>Admin Notes</strong><div id="preview-notes" style="margin-top:.35rem;color:#374151"></div></div>
+        </div>
+      </div>`;
+      document.body.appendChild(modal);
+      document.getElementById('preview-close').addEventListener('click', ()=>{ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); });
+      modal.addEventListener('click', (e)=>{ if(e.target===modal){ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); } });
+    }
+
+    function openPreviewModal(r){
+      createPreviewModal();
+      const modal = document.getElementById('preview-modal');
+      document.getElementById('preview-ref').textContent = `Ref: ${r.referenceNumber||r._id||''}`;
+      document.getElementById('preview-title-text').textContent = r.title || '';
+      document.getElementById('preview-desc').textContent = r.description || '';
+      document.getElementById('preview-date').textContent = (new Date(r.createdAt||r.createdAt)).toLocaleDateString();
+      document.getElementById('preview-reporter').textContent = (r.reportedBy && r.reportedBy.name) || 'Anonymous';
+      document.getElementById('preview-location').textContent = r.address || '';
+      document.getElementById('preview-status').textContent = r.status || '';
+      document.getElementById('preview-notes').textContent = r.adminNotes || '';
+      modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+    }
+
+    function showToast(msg){
+      let t = document.getElementById('cw-toast');
+      if(!t){ t = document.createElement('div'); t.id='cw-toast'; t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px'; t.style.background='#111827'; t.style.color='#fff'; t.style.padding='10px 14px'; t.style.borderRadius='8px'; t.style.boxShadow='0 6px 18px rgba(2,6,23,0.16)'; t.style.zIndex='2000'; document.body.appendChild(t); }
+      t.textContent = msg; t.style.opacity='1'; setTimeout(()=>{ t.style.transition='opacity .4s'; t.style.opacity='0'; }, 2400);
     }
   </script>
 </body>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>City Watch - Admin Users</title>
+	<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+	<style>
+		*{box-sizing:border-box;margin:0;padding:0}
+		body{font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;background:#f3f6fa;color:#1e293b}
+		.header{background:#fff;border-bottom:1px solid #e6eef6;padding:14px 0}
+		.header-content{max-width:1200px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+		.logo{display:flex;align-items:center;gap:.5rem;color:#2563eb;font-weight:700;font-size:1.05rem;text-decoration:none}
+		.logo i{font-size:1.6rem}
+		.admin-nav{display:flex;justify-content:center;gap:26px;align-items:center}
+		.admin-nav a{color:#374151;text-decoration:none;font-weight:600;padding:6px 8px;border-radius:6px;font-size:.95rem}
+		.admin-nav a.active,.admin-nav a:hover{color:#2563eb;background:rgba(37,99,235,0.04)}
+		.user-menu{display:flex;align-items:center;gap:12px;justify-self:end}
+		.user-avatar{width:36px;height:36px;background:#2563eb;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+		.logout-btn{background:#2a65f5;color:#fff;border:none;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:600}
+		.container{max-width:1200px;margin:1.25rem auto;padding:0 20px}
+		h1{color:#0f172a;margin:8px 0 18px;font-size:1.4rem}
+
+		/* stat card */
+		.card-stat{background:#fff;border-radius:12px;padding:18px 20px;border:1px solid #eef4ff; box-shadow: 0 6px 18px rgba(2,6,23,0.04);}
+
+		/* search and controls */
+		.select{padding:.6rem .85rem;border-radius:12px;border:1px solid #e9eef8;background:#fff}
+		#user-search{padding:.85rem 1rem;border-radius:16px;border:1px solid #e9eef8;background:#fff;box-shadow:0 6px 18px rgba(2,6,23,0.03);}
+
+		/* table */
+		.table-wrap{background:transparent;border-radius:8px;overflow:hidden}
+		table{width:100%;border-collapse:collapse}
+		thead th{background:#0f52ba;color:#fff;padding:1rem;border:none;text-align:left}
+		tbody tr{background:#fff}
+		tbody tr:nth-child(odd){background:#f1f5fb}
+		tbody td{padding:.9rem 1rem;border-top:none;color:#0f172a}
+
+		.badge{padding:.28rem .6rem;border-radius:999px;font-size:.82rem}
+		.badge.active{background:#ecfdf5;color:#065f46}
+		.badge.pending{background:#fff7ed;color:#92400e}
+		.badge.inactive{background:#fff1f2;color:#9b1c1c}
+
+		/* action pills */
+		.btn-approve{background:#e6f4ff;border:1px solid #cfe9ff;color:#0f52ba;padding:.35rem .6rem;border-radius:12px;margin-right:.35rem;cursor:pointer}
+		.btn-reject{background:#fff4f6;border:1px solid #f5c6cb;color:#dc2626;padding:.35rem .6rem;border-radius:12px;margin-right:.35rem;cursor:pointer}
+		.btn-delete{background:#fff;border:1px solid #e6eef9;color:#64748b;padding:.35rem .6rem;border-radius:12px;cursor:pointer}
+
+		/* pagination */
+		#users-pagination button{background:#fff;border:1px solid #e6eef9;padding:6px 9px;border-radius:6px;cursor:pointer}
+		#users-pagination button.active{background:#0f52ba;color:#fff;border-color:#0f52ba}
+
+		#users-table-info{color:#94a3b8;font-size:.9rem}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="header-content">
+			<a href="CityWatch-Admin-Dashboard.html" class="logo"><i class='bx bxs-building'></i>City Watch</a>
+			<nav class="admin-nav">
+				<a href="CityWatch-Admin-Dashboard.html">Dashboard</a>
+				<a href="CityWatch-Admin-Reports.html">Reports</a>
+				<a href="CityWatch-Admin-User.html" class="active">Users</a>
+				<a href="CityWatch-Admin-Analytics.html">Analytics</a>
+			</nav>
+			<div class="user-menu">
+				<div style="position:relative">
+					<button id="notif-btn" title="Notifications" style="background:transparent;border:0;cursor:pointer;padding:6px;border-radius:8px">
+						<i class='bx bx-bell' style="font-size:18px;color:#334155"></i>
+						<span id="notif-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:999px;padding:2px 6px;font-size:11px;font-weight:700"></span>
+					</button>
+					<div id="notif-dropdown" style="display:none;position:absolute;right:0;top:40px;background:#fff;border:1px solid #e6eef9;box-shadow:0 6px 18px rgba(2,6,23,0.08);width:320px;border-radius:10px;overflow:hidden;z-index:60">
+						<div id="notif-list" style="max-height:300px;overflow:auto"></div>
+						<div style="padding:10px;border-top:1px solid #eef2ff;text-align:center;background:#fff"><a id="notif-view-all" href="CityWatch-Admin-Notification.html" style="color:#2563eb;text-decoration:none;font-weight:700">View all</a></div>
+					</div>
+				</div>
+				<div style="display:flex;align-items:center;gap:8px">
+					<div class="user-avatar" id="user-avatar">A</div>
+					<span id="user-name">Admin</span>
+				</div>
+				<button class="logout-btn" onclick="logout()">Logout</button>
+			</div>
+		</div>
+	</header>
+
+	<main class="container">
+		<h1>Complainants</h1>
+		<p style="color:#475569">Manage user accounts from here.</p>
+
+		<div style="display:flex;gap:1rem;align-items:center;margin:14px 0">
+			<div class="card-stat">
+				<div style="color:#64748b;font-size:.9rem">Total Complainants</div>
+				<div id="total-users" style="font-weight:800;font-size:1.6rem;color:#0f172a;margin-top:6px">0</div>
+			</div>
+			<div style="flex:1;display:flex;gap:.6rem;align-items:center">
+				<input id="user-search" placeholder="Search by name..." style="flex:1;padding:.6rem .9rem;border:1px solid #e2e8f0;border-radius:8px;background:#fff" />
+				<!-- status filter removed -->
+				<button id="add-user-btn" style="margin-left:8px;background:#0f52ba;color:#fff;border:none;padding:.6rem .9rem;border-radius:12px;cursor:pointer">Add Complainant</button>
+			</div>
+		</div>
+
+		<div class="table-wrap">
+			<table style="width:100%;border-collapse:collapse">
+				<thead>
+					<tr>
+						<th style="width:22%;background:#0f52ba;color:#fff;padding:.85rem 1rem;text-align:left">Name</th>
+						<th style="width:28%;background:#0f52ba;color:#fff;padding:.85rem 1rem;text-align:left">Email</th>
+						<th style="width:24%;background:#0f52ba;color:#fff;padding:.85rem 1rem;text-align:left">Date Registered</th>
+						<th style="width:26%;background:#0f52ba;color:#fff;padding:.85rem 1rem;text-align:left">Action</th>
+					</tr>
+				</thead>
+				<tbody id="users-table-body"></tbody>
+			</table>
+			<div style="padding:10px;display:flex;justify-content:space-between;align-items:center">
+				<div id="users-table-info" style="color:#94a3b8;font-size:.9rem">Showing 0 entries</div>
+				<div id="users-pagination" style="display:flex;gap:6px;align-items:center"></div>
+			</div>
+		</div>
+
+		<!-- User modal (create/edit/view) -->
+		<div id="user-modal" class="modal" aria-hidden="true" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(2,6,23,0.5);align-items:center;justify-content:center;z-index:1200">
+			<div style="background:#fff;border-radius:12px;max-width:620px;width:100%;padding:18px;box-shadow:0 12px 30px rgba(2,6,23,0.2)">
+				<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+					<div style="font-weight:700;font-size:1.1rem" id="user-modal-title">Add Complainant</div>
+					<button id="user-modal-close" style="background:transparent;border:0;font-size:18px;cursor:pointer">✕</button>
+				</div>
+				<form id="user-form">
+					<div style="display:flex;gap:10px;margin-bottom:8px">
+						<input id="u-name" placeholder="Full name" style="flex:1;padding:.6rem .8rem;border:1px solid #e6eef9;border-radius:8px" required />
+						<input id="u-email" placeholder="Email" style="flex:1;padding:.6rem .8rem;border:1px solid #e6eef9;border-radius:8px" required />
+					</div>
+					<div style="display:flex;gap:10px;margin-bottom:8px;align-items:center">
+						<input id="u-password" placeholder="Password (create only)" type="password" style="flex:1;padding:.6rem .8rem;border:1px solid #e6eef9;border-radius:8px" />
+					</div>
+					<div style="display:flex;gap:8px;justify-content:flex-end">
+						<button type="button" id="user-save" style="background:#0f52ba;color:#fff;border:none;padding:.6rem .9rem;border-radius:10px;cursor:pointer">Save</button>
+						<button type="button" id="user-cancel" style="background:#fff;border:1px solid #e6eef9;padding:.6rem .9rem;border-radius:10px;cursor:pointer">Cancel</button>
+					</div>
+					<input type="hidden" id="u-id" />
+				</form>
+			</div>
+		</div>
+	</main>
+
+	<script>
+		function ensureAdmin(){
+			const token = localStorage.getItem('cw_token');
+			const role = localStorage.getItem('cw_user_role');
+			if(!token){ window.location.href='CityWatch-Login-New.html'; return false; }
+			if(role !== 'admin'){ window.location.href='CityWatch-User-Home.html'; return false; }
+			return true;
+		}
+		function logout(){ localStorage.removeItem('cw_token'); localStorage.removeItem('cw_user'); localStorage.removeItem('cw_user_role'); window.location.href='CityWatch-Login-New.html'; }
+		document.addEventListener('DOMContentLoaded', ()=>{
+			if(!ensureAdmin()) return;
+			try{ const user = JSON.parse(localStorage.getItem('cw_user')||'{}'); const name = user.name||'Admin'; document.getElementById('user-name').textContent = name; document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase(); }catch(_){}
+		});
+	</script>
+
+	<script>
+		// Notifications dropdown: fetch up to 5 and show badge + "View all (N)"
+		async function fetchAdminNotifications(){
+			const token = localStorage.getItem('cw_token');
+			if(!token) return {items:[], total:0};
+			try{
+				const res = await fetch((window.API_BASE||'http://localhost:3000') + '/api/admin/notifications?limit=50', { headers:{ Authorization: 'Bearer '+token } });
+				if(!res.ok) return {items:[], total:0};
+				const data = await res.json();
+				return {items: data.notifications||[], total: data.total||(data.notifications?data.notifications.length:0)};
+			}catch(e){ console.error('notif fetch',e); return {items:[], total:0}; }
+		}
+
+		function timeAgo(iso){ if(!iso) return ''; const d=new Date(iso); const diff=(Date.now()-d.getTime())/1000; if(diff<60) return 'just now'; if(diff<3600) return Math.floor(diff/60)+'m'; if(diff<86400) return Math.floor(diff/3600)+'h'; return d.toLocaleDateString(); }
+
+		function renderNotifItems(list, total){
+			const container = document.getElementById('notif-list');
+			container.innerHTML = '';
+			const itemsToShow = list.slice(0,5);
+			if(itemsToShow.length===0){ container.innerHTML = '<div style="padding:14px;color:#64748b;text-align:center">No notifications</div>'; }
+			for(const it of itemsToShow){
+				const div = document.createElement('div');
+				div.style.padding='10px'; div.style.borderBottom='1px solid #f1f5f9'; div.style.display='flex'; div.style.gap='10px'; div.style.alignItems='center';
+				const ava = document.createElement('div'); ava.style.width='36px'; ava.style.height='36px'; ava.style.borderRadius='50%'; ava.style.background='#eef2ff'; ava.style.display='flex'; ava.style.alignItems='center'; ava.style.justifyContent='center'; ava.style.color='#2563eb'; ava.style.fontWeight='700'; ava.textContent = (it.data && it.data.userName)? it.data.userName.charAt(0).toUpperCase() : 'N';
+				const body = document.createElement('div'); body.style.flex='1'; body.innerHTML = '<div style="font-style:italic;color:#0f172a">'+(it.message||'New report')+'</div>';
+				const time = document.createElement('div'); time.style.fontSize='12px'; time.style.color='#64748b'; time.textContent = timeAgo(it.createdAt);
+				div.appendChild(ava); div.appendChild(body); div.appendChild(time);
+				// data-report-id click => redirect to dashboard and mark read
+				const reportId = it.reportId || (it.data && (it.data.reportId || it.data.id || it.data._id)) || '';
+				if(reportId){
+					div.setAttribute('data-report-id', reportId);
+					div.style.cursor='pointer';
+					div.addEventListener('click', async ()=>{
+						const nid = it.id || it._id;
+						const token = localStorage.getItem('cw_token');
+						try{
+							if(nid){
+								await fetch((window.API_BASE||'http://localhost:3000')+`/api/admin/notifications/${nid}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization': 'Bearer '+token }, body: JSON.stringify({ read:true }) }).catch(()=>{});
+							}
+						}catch(e){ console.error(e); }
+						// Close dropdown and refresh notifications — do not open details
+						const dd = document.getElementById('notif-dropdown'); if(dd) dd.style.display='none';
+						try{ await refreshNotifs(); }catch(e){ console.error('refresh after notif click', e); }
+					});
+				}
+				container.appendChild(div);
+			}
+			const viewAll = document.getElementById('notif-view-all');
+			if(total>5){ viewAll.style.display='inline'; viewAll.textContent = 'View all ('+total+')'; } else { viewAll.style.display='none'; }
+		}
+
+		// Preview modal & toast helpers (reuse same style as other admin pages)
+		function createPreviewModal(){
+			if(document.getElementById('preview-modal')) return;
+			const modal = document.createElement('div'); modal.id='preview-modal'; modal.className='modal'; modal.setAttribute('aria-hidden','true');
+			modal.innerHTML = `
+			<div class="modal-card">
+			  <div class="modal-head"><div class="modal-title" id="preview-title">Report Preview</div><button class="close-btn" id="preview-close">Close</button></div>
+			  <div class="modal-body">
+			    <div style="margin-bottom:.5rem;color:#64748b;font-size:.95rem"><strong id="preview-ref"></strong></div>
+			    <div style="margin:.5rem 0"><strong>Title</strong><div id="preview-title-text" style="margin-top:.35rem;color:#374151"></div></div>
+			    <div style="margin:.5rem 0"><strong>Description</strong><div id="preview-desc" style="margin-top:.35rem;color:#374151"></div></div>
+			    <div style="margin:.5rem 0" class="meta"><div><i class='bx bx-calendar'></i><span id="preview-date"></span></div><div><i class='bx bx-user'></i><span id="preview-reporter"></span></div><div><i class='bx bx-map'></i><span id="preview-location"></span></div></div>
+			    <div style="margin-top:1rem"><strong>Status</strong><div id="preview-status" style="margin-top:.35rem"></div></div>
+			    <div style="margin-top:.6rem"><strong>Admin Notes</strong><div id="preview-notes" style="margin-top:.35rem;color:#374151"></div></div>
+			  </div>
+			</div>`;
+			document.body.appendChild(modal);
+			document.getElementById('preview-close').addEventListener('click', ()=>{ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); });
+			modal.addEventListener('click', (e)=>{ if(e.target===modal){ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); } });
+		}
+
+		function openPreviewModal(r){
+			createPreviewModal();
+			const modal = document.getElementById('preview-modal');
+			document.getElementById('preview-ref').textContent = `Ref: ${r.referenceNumber||r._id||''}`;
+			document.getElementById('preview-title-text').textContent = r.title || '';
+			document.getElementById('preview-desc').textContent = r.description || '';
+			document.getElementById('preview-date').textContent = (new Date(r.createdAt||r.createdAt)).toLocaleDateString();
+			document.getElementById('preview-reporter').textContent = (r.reportedBy && r.reportedBy.name) || 'Anonymous';
+			document.getElementById('preview-location').textContent = r.address || '';
+			document.getElementById('preview-status').textContent = r.status || '';
+			document.getElementById('preview-notes').textContent = r.adminNotes || '';
+			modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+		}
+
+		function showToast(msg){
+			let t = document.getElementById('cw-toast');
+			if(!t){ t = document.createElement('div'); t.id='cw-toast'; t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px'; t.style.background='#111827'; t.style.color='#fff'; t.style.padding='10px 14px'; t.style.borderRadius='8px'; t.style.boxShadow='0 6px 18px rgba(2,6,23,0.16)'; t.style.zIndex='2000'; document.body.appendChild(t); }
+			t.textContent = msg; t.style.opacity='1'; setTimeout(()=>{ t.style.transition='opacity .4s'; t.style.opacity='0'; }, 2400);
+		}
+
+		async function refreshNotifs(){
+			const {items,total} = await fetchAdminNotifications();
+			const unread = items.filter(i=>!i.read).length;
+			const badge = document.getElementById('notif-badge');
+			if(unread>0){ badge.style.display='inline'; badge.textContent = unread>99? '99+':unread; } else { badge.style.display='none'; }
+			renderNotifItems(items,total);
+		}
+
+		document.addEventListener('click', (e)=>{
+			const btn = document.getElementById('notif-btn'); const dd = document.getElementById('notif-dropdown');
+			if(btn && btn.contains(e.target)){ dd.style.display = (dd.style.display==='none')? 'block':'none'; if(dd.style.display==='block') refreshNotifs(); return; }
+			if(dd && !dd.contains(e.target)) dd.style.display='none';
+		});
+
+		// initial load
+		setTimeout(refreshNotifs, 300);
+		setInterval(refreshNotifs, 30000);
+	</script>
+
+	<script>
+		// Users list client logic
+		const USERS_API = (window.API_BASE||'http://localhost:3000') + '/api/admin/users';
+		let usersStore = [];
+		let usersPage = 1; const usersPageSize = 10;
+
+		function fmtDateShort(s){ if(!s) return ''; const d=new Date(s); return d.toLocaleDateString(); }
+
+		async function fetchUsers(){
+			try{
+				const token = localStorage.getItem('cw_token');
+				let url = USERS_API;
+				// try admin endpoint first
+				const res = await fetch(url, { headers: { 'Authorization': 'Bearer '+token } });
+				if(!res.ok){ // fallback to public users list
+					const fres = await fetch((window.API_BASE||'http://localhost:3000') + '/api/users');
+					if(!fres.ok) return [];
+					const fdata = await fres.json(); return fdata.users || fdata || [];
+				}
+				const data = await res.json(); return data.users || data || [];
+			}catch(e){ console.error('fetch users', e); return []; }
+		}
+
+		function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+		function applyUserFilters(list){
+				const q = (document.getElementById('user-search').value||'').trim().toLowerCase();
+				return list.filter(u=>{
+					if(q){ const name = (u.name||'').toLowerCase(); const email = (u.email||'').toLowerCase(); if(!name.includes(q) && !email.includes(q)) return false; }
+					return true;
+				});
+		}
+
+		function renderUsersTable(){
+			const body = document.getElementById('users-table-body');
+			const filtered = applyUserFilters(usersStore);
+			const total = filtered.length;
+			const pages = Math.max(1, Math.ceil(total / usersPageSize));
+			if(usersPage>pages) usersPage = pages;
+			const start = (usersPage-1)*usersPageSize; const slice = filtered.slice(start, start+usersPageSize);
+			if(slice.length===0){ body.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:1rem;color:#64748b">No users found</td></tr>'; }
+			else{
+				body.innerHTML = slice.map(u=>{
+					return `<tr style="background:#fff"><td style="padding:.9rem 1rem">${escapeHtml(u.name||'')}</td><td style="padding:.9rem 1rem">${escapeHtml(u.email||'')}</td><td style="padding:.9rem 1rem">${fmtDateShort(u.createdAt||u.registeredAt||u.registered)}</td><td style="padding:.9rem 1rem">
+						<button class="btn-view" data-id="${u._id||u.id}" style="margin-right:.35rem;background:#fff;border:1px solid #e6eef9;padding:.35rem .6rem;border-radius:12px;cursor:pointer">View</button>
+						<button class="btn-edit" data-id="${u._id||u.id}" style="margin-right:.35rem;background:#fff;border:1px solid #e6eef9;padding:.35rem .6rem;border-radius:12px;cursor:pointer">Edit</button>
+						<button class="btn-delete" data-id="${u._id||u.id}">Delete</button>
+					</td></tr>`;
+				}).join('');
+				// attach handlers
+				body.querySelectorAll('.btn-view').forEach(b=> b.addEventListener('click', onViewUser));
+				body.querySelectorAll('.btn-edit').forEach(b=> b.addEventListener('click', onEditUser));
+				body.querySelectorAll('.btn-delete').forEach(b=> b.addEventListener('click', onDeleteUser));
+			}
+			document.getElementById('users-table-info').textContent = `Showing ${Math.min(total, start+1)} to ${Math.min(total, start+slice.length)} of ${total} entries`;
+			renderUsersPagination(pages);
+			document.getElementById('total-users').textContent = usersStore.length;
+		}
+
+		function renderUsersPagination(pages){
+			const pdiv = document.getElementById('users-pagination'); pdiv.innerHTML = '';
+			for(let i=1;i<=pages;i++){
+				const btn = document.createElement('button'); btn.textContent = i; btn.style.padding='6px 10px'; btn.style.border='1px solid #e2e8f0'; btn.style.background = (i===usersPage)?'#0f52ba':'#fff'; btn.style.color = (i===usersPage)?'#fff':'#0f172a'; btn.style.borderRadius='6px'; btn.addEventListener('click', ()=>{ usersPage=i; renderUsersTable(); });
+				pdiv.appendChild(btn);
+			}
+		}
+
+		async function loadAndRenderUsers(){
+			usersStore = await fetchUsers() || [];
+			// show only non-admin accounts
+			usersStore = usersStore.filter(u => ((u.role||'').toString().toLowerCase() !== 'admin'));
+			usersPage = 1; renderUsersTable();
+		}
+
+		// status update removed
+
+		async function deleteUser(id){
+			if(!confirm('Delete this user?')) return;
+			try{
+				const token = localStorage.getItem('cw_token');
+				const res = await fetch((window.API_BASE||'http://localhost:3000')+`/api/admin/users/${encodeURIComponent(id)}`, { method:'DELETE', headers:{ 'Authorization': 'Bearer '+token } });
+				if(!res.ok){
+					const text = await res.text(); let data; try{ data = JSON.parse(text); }catch(e){};
+					const msg = (data && (data.message||data.error)) || text || 'Delete failed';
+					throw new Error(msg);
+				}
+				await loadAndRenderUsers();
+				showToast('User deleted');
+			}catch(e){ console.error(e); showToast('Delete failed'); }
+		}
+
+		// approve/reject handlers removed
+		function onDeleteUser(e){ const id = e.currentTarget.getAttribute('data-id'); deleteUser(id); }
+
+		// wire filters
+		document.getElementById('user-search').addEventListener('input', ()=>{ usersPage=1; renderUsersTable(); });
+
+		// Modal and CRUD wiring
+		const modal = document.getElementById('user-modal');
+		const modalTitle = document.getElementById('user-modal-title');
+		const btnAdd = document.getElementById('add-user-btn');
+		const btnClose = document.getElementById('user-modal-close');
+		const btnCancel = document.getElementById('user-cancel');
+		const btnSave = document.getElementById('user-save');
+		const form = document.getElementById('user-form');
+
+		btnAdd.addEventListener('click', ()=>{ openUserModal('create'); });
+		btnClose.addEventListener('click', closeUserModal);
+		btnCancel.addEventListener('click', closeUserModal);
+
+		function openUserModal(mode, user){
+			modal.style.display='flex'; modal.setAttribute('aria-hidden','false');
+			if(mode==='create'){
+				modalTitle.textContent = 'Add Complainant';
+				document.getElementById('u-id').value = '';
+				document.getElementById('u-name').value = '';
+				document.getElementById('u-email').value = '';
+				document.getElementById('u-password').style.display = '';
+			}else{
+				modalTitle.textContent = mode==='edit' ? 'Edit Complainant' : 'View Complainant';
+				document.getElementById('u-id').value = user._id || user.id || '';
+				document.getElementById('u-name').value = user.name||'';
+				document.getElementById('u-email').value = user.email||'';
+				document.getElementById('u-password').style.display = mode==='edit' ? '' : 'none';
+			}
+			btnSave.setAttribute('data-mode', mode);
+		}
+
+		function closeUserModal(){ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); }
+
+		async function onEditUser(e){ const id = e.currentTarget.getAttribute('data-id'); const u = usersStore.find(x=> (x._id==id||x.id==id)); if(!u) return; openUserModal('edit', u); }
+		async function onViewUser(e){ const id = e.currentTarget.getAttribute('data-id'); const u = usersStore.find(x=> (x._id==id||x.id==id)); if(!u) return; openUserModal('view', u); }
+
+		btnSave.addEventListener('click', async ()=>{
+			const mode = btnSave.getAttribute('data-mode');
+			const id = document.getElementById('u-id').value;
+			const payload = { name: document.getElementById('u-name').value.trim(), email: document.getElementById('u-email').value.trim() };
+			const pwd = document.getElementById('u-password').value;
+			try{
+				const token = localStorage.getItem('cw_token');
+				if(mode==='create'){
+					if(pwd) payload.password = pwd;
+					const res = await fetch((window.API_BASE||'http://localhost:3000') + '/api/admin/users', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization': 'Bearer '+token }, body: JSON.stringify(payload) });
+					if(!res.ok){
+						const text = await res.text(); let data; try{ data = JSON.parse(text); }catch(e){};
+						const msg = (data && (data.message||data.error)) || text || 'Create failed';
+						throw new Error(msg);
+					}
+					showToast('User created');
+				}else{
+					// update
+					const res = await fetch((window.API_BASE||'http://localhost:3000') + `/api/admin/users/${encodeURIComponent(id)}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization': 'Bearer '+token }, body: JSON.stringify(payload) });
+					if(!res.ok){
+						const text = await res.text(); let data; try{ data = JSON.parse(text); }catch(e){};
+						const msg = (data && (data.message||data.error)) || text || 'Update failed';
+						throw new Error(msg);
+					}
+					showToast('User updated');
+				}
+				await loadAndRenderUsers(); closeUserModal();
+			}catch(err){ console.error(err); showToast(err.message||'Operation failed'); }
+		});
+
+
+		// initial users load
+		setTimeout(loadAndRenderUsers, 200);
+	</script>
+</body>
+</html>

@@ -364,7 +364,7 @@
         </div>
 
         <div class="form-group">
-          <label for="photo" class="form-label">Upload photo (optional):</label>
+          <label for="photo" class="form-label">Upload photo (optional:</label>
           <div class="file-upload">
             <label for="photo" class="file-upload-button">
               <i class='bx bx-cloud-upload'></i>
@@ -376,12 +376,21 @@
 
         <div class="form-group">
           <label for="location" class="form-label">Location:</label>
-          <input 
-            type="text" 
-            id="location" 
-            class="form-input" 
-            placeholder="Type here..."
-          >
+          <select id="location" class="form-input">
+            <option value="">-- Select area (Dagupan City) --</option>
+            <option value="Poblacion">Poblacion</option>
+            <option value="San Vicente">San Vicente</option>
+            <option value="Binmaley">Binmaley</option>
+            <option value="Bonuan Gueset">Bonuan Gueset</option>
+            <option value="Bonuan Binloc">Bonuan Binloc</option>
+            <option value="Salapingao">Salapingao</option>
+            <option value="Alabang">Alabang</option>
+            <option value="Lomboy">Lomboy</option>
+            <option value="Lucao">Lucao</option>
+            <option value="Other">Other (specify)</option>
+          </select>
+
+          <input type="text" id="location-other" class="form-input" placeholder="Type area if Other" style="margin-top:.5rem; display:none;" />
         </div>
       </form>
     </div>
@@ -432,6 +441,40 @@
   </footer>
 
   <script src="CityWatch-report-new.js"></script>
+  <script>
+    // Toggle 'Other' input for location select and ensure the form posts the chosen area as address
+    (function(){
+      const locSel = document.getElementById('location');
+      const locOther = document.getElementById('location-other');
+      const form = document.getElementById('report-form');
+
+      if (locSel && locOther) {
+        locSel.addEventListener('change', () => {
+          if (locSel.value === 'Other') {
+            locOther.style.display = 'block';
+            locOther.focus();
+          } else {
+            locOther.style.display = 'none';
+            locOther.value = '';
+          }
+        });
+      }
+
+      // On submit, if Other is used copy to address field name expected by the previous script
+      if (form) {
+        form.addEventListener('submit', () => {
+          try {
+            // If user typed an Other value, set the select's value to that so the existing JS picks it up
+            if (locSel && locOther && locSel.value === 'Other' && locOther.value.trim()) {
+              // create or reuse a hidden input named 'location' so the formData builder in CityWatch-report-new.js reads address
+              // the existing script reads document.getElementById('location').value — replace the select value temporarily
+              locSel.value = locOther.value.trim();
+            }
+          } catch (e) { /* noop */ }
+        });
+      }
+    })();
+  </script>
   <script>
     (function initUserHeader(){
       try{

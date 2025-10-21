@@ -5,6 +5,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import jwt from 'jsonwebtoken';
 import Report from '../models/Report.js';
+import Notification from '../models/Notification.js';
 import User from '../models/User.js';
 
 const router = express.Router();
@@ -132,6 +133,16 @@ router.post('/anonymous', upload.single('photo'), handleUploadError, async (req,
       },
     });
 
+    // create admin notification
+    try{
+      await Notification.create({
+        message: `New report submitted: ${report.title}`,
+        reportId: report._id,
+        referenceNumber: report._id.toString().slice(-8).toUpperCase(),
+        data: { title: report.title, category: report.category, reporter: report.anonymousReporter },
+      });
+    }catch(e){ console.error('Notification create error', e); }
+
     return res.status(201).json({
       message: 'Report submitted successfully',
       report: {
@@ -190,6 +201,16 @@ router.post('/', authenticateToken, upload.single('photo'), handleUploadError, a
         lng: longitude ? Number(longitude) : undefined,
       },
     });
+
+    // create admin notification
+    try{
+      await Notification.create({
+        message: `New report submitted: ${report.title}`,
+        reportId: report._id,
+        referenceNumber: report._id.toString().slice(-8).toUpperCase(),
+        data: { title: report.title, category: report.category, reporter: req.user ? { id: req.user._id, name: req.user.name } : null },
+      });
+    }catch(e){ console.error('Notification create error', e); }
 
     return res.status(201).json({
       message: 'Report submitted successfully',
