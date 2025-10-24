@@ -58,13 +58,38 @@ if (form) {
       const formData = new FormData();
       
       // Get form values
-      const title = document.getElementById('title').value.trim();
-      const description = document.getElementById('description').value.trim();
-      const location = document.getElementById('location').value.trim();
-      const photo = document.getElementById('photo').files[0];
+  // Read values: title is a hidden compatibility field; category is the select
+  const titleEl = document.getElementById('title');
+  const title = titleEl ? titleEl.value.trim() : '';
+  const description = document.getElementById('description').value.trim();
+  const locationSelect = document.getElementById('location');
+  const location = locationSelect ? locationSelect.value.trim() : '';
+  const locationOtherEl = document.getElementById('location-other');
+  const photoInput = document.getElementById('photo');
+  const photo = photoInput && photoInput.files ? photoInput.files[0] : null;
+  const categorySel = document.getElementById('category');
+  const category = categorySel ? categorySel.value : '';
 
+      // Derive title from category if not provided (for non-'others' selections)
+  if ((!title || title.length === 0) && category && category !== 'other'){
+        // Map machine value to friendly label when possible
+        const friendly = (v)=>{
+          return {
+            'road-and-traffic':'Road and Traffic',
+            'waste-management':'Waste Management',
+            'flooding-and-drainage':'Flooding and Drainage',
+            'public-safety':'Public Safety',
+            'utilities':'Utilities',
+            'other':'Other'
+          }[v] || v;
+        };
+        if (titleEl) titleEl.value = friendly(category);
+      }
+
+      // Re-read title after possible derivation
+      const finalTitle = (document.getElementById('title') && document.getElementById('title').value.trim()) || '';
       // Validate required fields
-      if (!title) {
+      if (!finalTitle) {
         showStatus('Please enter a title for your report.', 'error');
         setLoading(false);
         return;
@@ -76,13 +101,41 @@ if (form) {
         return;
       }
 
+      // Validate location selection
+      if (!location) {
+        showStatus('Please select a location for the report.', 'error');
+        setLoading(false);
+        return;
+      }
+
+      // If user selected 'Other', ensure they provided the text
+      if (location === 'Other') {
+        if (!locationOtherEl || !locationOtherEl.value.trim()) {
+          showStatus('Please specify the location when "Other" is selected.', 'error');
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Validate photo
+      if (!photo) {
+        showStatus('Please attach a photo to support your report.', 'error');
+        setLoading(false);
+        return;
+      }
+
       // Add form data
-      formData.append('title', title);
-      formData.append('description', description);
-      formData.append('category', 'Other'); // Default category, could be made selectable
+  formData.append('title', finalTitle);
+  formData.append('description', description);
+  // send category value (machine-friendly) and also a friendly title
+  if (category) formData.append('category', category);
+  else formData.append('category', 'other');
       formData.append('priority', 'medium'); // Default priority
       
-      if (location) {
+      // Use locationOtherEl value when 'Other' is chosen
+      if (location === 'Other' && locationOtherEl && locationOtherEl.value.trim()) {
+        formData.append('address', locationOtherEl.value.trim());
+      } else if (location) {
         formData.append('address', location);
       }
       
@@ -139,20 +192,35 @@ if (form) {
       // Success!
       const referenceNumber = data.report?.referenceNumber || 'N/A';
       showStatus(
-        `Report submitted successfully! Your reference number is: ${referenceNumber}. You can use this to track your report.`,
+        `Report submitted successfully! Your reference number is: ${referenceNumber}.`,
         'success'
       );
 
-      // Reset form
+      // Reset form and show success view
       form.reset();
-      
-      // Show reference number prominently
-      setTimeout(() => {
-        showStatus(
-          `Keep this reference number: ${referenceNumber}`,
-          'info'
-        );
-      }, 2000);
+      // clear file input and reset upload button UI
+      if (fileInput) {
+        try { fileInput.value = ''; } catch(e) { /* some browsers restrict programmatic clear but it's okay */ }
+        // reset upload button appearance
+        if (fileUploadButton) {
+          fileUploadButton.innerHTML = `<i class='bx bx-cloud-upload'></i> Add file`;
+          fileUploadButton.style.backgroundColor = '#f3f4f6';
+          fileUploadButton.style.color = '#2563eb';
+          fileUploadButton.style.borderColor = '#d1d5db';
+        }
+      }
+  // hide form card and submit button area, show success panel
+  const formCard = document.querySelector('.form-card');
+  const actionArea = document.querySelector('.action-buttons');
+  const successPanel = document.getElementById('report-success');
+  const mainTitle = document.querySelector('.main-title');
+  if (formCard) formCard.style.display = 'none';
+  if (actionArea) actionArea.style.display = 'none';
+  if (successPanel) successPanel.style.display = 'block';
+  if (mainTitle) mainTitle.style.display = 'none';
+
+      // store reference number in the success panel for potential use
+      successPanel.setAttribute('data-ref', referenceNumber);
 
     } catch (error) {
       console.error('Submission error:', error);
@@ -216,5 +284,42 @@ inputs.forEach(input => {
     if (this.style.borderColor === 'rgb(220, 38, 38)') {
       this.style.borderColor = '#d1d5db';
     }
+  });
+});
+
+// Success panel actions: Go to My Reports (track) or Back to form
+document.addEventListener('DOMContentLoaded', () => {
+  const goto = document.getElementById('goto-reports');
+  const back = document.getElementById('back-to-form');
+  const successPanel = document.getElementById('report-success');
+  const formCard = document.querySelector('.form-card');
+  const actionArea = document.querySelector('.action-buttons');
+
+  if (goto) goto.addEventListener('click', (e) => {
+    e.preventDefault();
+    // navigate to track reports page
+    window.location.href = 'CityWatch-Track.html';
+  });
+
+    if (back) back.addEventListener('click', (e) => {
+    e.preventDefault();
+    // hide success panel and show form again
+    if (successPanel) successPanel.style.display = 'none';
+    if (formCard) formCard.style.display = 'block';
+    if (actionArea) actionArea.style.display = 'flex';
+    const mainTitle = document.querySelector('.main-title');
+    if (mainTitle) mainTitle.style.display = 'block';
+    // scroll to form top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Also clear the photo input when returning to the form
+      if (fileInput) {
+        try { fileInput.value = ''; } catch(e) {}
+      }
+      if (fileUploadButton) {
+        fileUploadButton.innerHTML = `<i class='bx bx-cloud-upload'></i> Add file`;
+        fileUploadButton.style.backgroundColor = '#f3f4f6';
+        fileUploadButton.style.color = '#2563eb';
+        fileUploadButton.style.borderColor = '#d1d5db';
+      }
   });
 });

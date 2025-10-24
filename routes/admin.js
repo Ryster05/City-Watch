@@ -177,6 +177,58 @@ router.get('/stats', authenticateAdmin, async (req, res) => {
   }
 });
 
+// Analytics for charts
+// Support a demo mode: ?demo=true returns canned data without authentication (useful for local dev)
+router.get('/analytics', (req, res, next) => {
+  if (req.query && req.query.demo === 'true') {
+    const demo = {
+      monthly: [5,3,1,4,7,3,5,4,2,5,2,1],
+      categories: { 'Road and Traffic': 18, 'Waste Management': 17, 'Flooding and Drainage': 17, 'Public Safety': 16, 'Utilities': 16, 'Others': 16 },
+      totals: { total: 86, pending: 12, inProgress: 18, resolved: 56 }
+    };
+    return res.json(demo);
+  }
+  return next();
+}, authenticateAdmin, async (req, res) => {
+  try {
+    const totalReports = await Report.countDocuments();
+    const pending = await Report.countDocuments({ status: 'new' });
+    const inProgress = await Report.countDocuments({ status: 'in_progress' });
+    const resolved = await Report.countDocuments({ status: 'resolved' });
+
+    // Monthly counts for the current year
+    const startOfYear = new Date(new Date().getFullYear(), 0, 1);
+    const monthlyAgg = await Report.aggregate([
+      { $match: { createdAt: { $gte: startOfYear } } },
+      { $group: { _id: { $month: '$createdAt' }, count: { $sum: 1 } } },
+      { $sort: { '_id': 1 } }
+    ]);
+    const monthly = new Array(12).fill(0);
+    for (const m of monthlyAgg) {
+      const idx = (m._id || 1) - 1;
+      if (idx >= 0 && idx < 12) monthly[idx] = m.count;
+    }
+
+    // Category breakdown (as percentages)
+    const catAgg = await Report.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+      { $sort: { count: -1 } }
+    ]);
+    const categories = {};
+    if (totalReports > 0) {
+      for (const c of catAgg) {
+        const pct = Math.round((c.count / totalReports) * 10000) / 100; // two decimals
+        categories[c._id || 'Uncategorized'] = pct;
+      }
+    }
+
+    res.json({ monthly, categories, totals: { total: totalReports, pending, inProgress, resolved } });
+  } catch (err) {
+    console.error('Get analytics error:', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 // Notifications
 router.get('/notifications', authenticateAdmin, async (req, res) => {
   try {
@@ -302,15 +354,32 @@ router.delete('/users/:userId', authenticateAdmin, async (req, res) => {
   }
 });
 
-// Update user role or status
+// Update user role, profile or password (admin only)
 router.patch('/users/:userId', authenticateAdmin, async (req, res) => {
   try {
     const { userId } = req.params;
-    const { role, isActive } = req.body;
+    const { role, isActive, name, email, password } = req.body;
 
     const updateData = {};
     if (role) updateData.role = role;
     if (isActive !== undefined) updateData.isActive = isActive;
+    if (name) updateData.name = name;
+
+    // If email is changing, ensure it's not already taken by another user
+    if (email) {
+      const existing = await User.findOne({ email: email.toString().toLowerCase(), _id: { $ne: userId } });
+      if (existing) {
+        return res.status(409).json({ message: 'Email already in use' });
+      }
+      updateData.email = email.toString().toLowerCase();
+    }
+
+    // If password provided, hash it and store as passwordHash
+    if (password) {
+      const salt = await bcrypt.genSalt(10);
+      const passwordHash = await bcrypt.hash(password, salt);
+      updateData.passwordHash = passwordHash;
+    }
 
     const user = await User.findByIdAndUpdate(
       userId,

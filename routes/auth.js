@@ -64,8 +64,12 @@ router.post('/login', async (req, res) => {
     }
 
     // Optional: Validate role if provided (for additional security)
+    // Note: some clients may send a role field; do not reject login solely because
+    // the provided role doesn't match the server record. The admin/user authorization
+    // will still be enforced by route middleware (authenticateAdmin / authenticateUser).
     if (role && user.role !== role) {
-      return res.status(403).json({ message: 'Access denied. Invalid role for this account.' });
+      console.warn(`Login role mismatch for ${email}: requested='${role}' actual='${user.role}'`);
+      // Continue login flow — do not return 403 here to avoid false rejections
     }
 
     const token = jwt.sign(

@@ -57,7 +57,7 @@ if (signupForm) {
       const res = await fetch(`${API_BASE}/api/auth/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password: pw })
+        body: JSON.stringify({ name, email, password: pw, role: 'user' })
       });
       let data = null;
       const text = await res.text();
@@ -70,8 +70,8 @@ if (signupForm) {
 
       localStorage.setItem('cw_token', data.token);
       localStorage.setItem('cw_user', JSON.stringify(data.user));
-      // Redirect to login or dashboard
-      window.location.href = 'CityWatch-Login.html';
+  // Redirect to current login page
+  window.location.href = 'CityWatch-Login-New.html';
     } catch (err) {
       alert(`Network error: ${err?.message || err}`);
     }

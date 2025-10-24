@@ -72,31 +72,7 @@
       color: #2a65f5;
     }
 
-    .form-tabs {
-      display: flex;
-      margin-bottom: 1.5rem;
-      border-radius: 8px;
-      background-color: #f1f5f9;
-      padding: 4px;
-    }
-
-    .tab {
-      flex: 1;
-      padding: 0.5rem 1rem;
-      text-align: center;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-weight: 500;
-      color: #64748b;
-      font-size: 0.9rem;
-    }
-
-    .tab.active {
-      background-color: white;
-      color: #2a65f5;
-      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-    }
+    /* Tabs removed — page now shows only login form */
 
     .form-section {
       display: none;
@@ -190,6 +166,21 @@
       margin-top: 15px;
     }
 
+    .signup-small {
+      margin: 8px 0 0;
+      font-size: 0.8rem;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .signup-small a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .signup-small a:hover { text-decoration: underline; }
+
     .signup a {
       color: #2a65f5;
       text-decoration: none;
@@ -282,22 +273,12 @@
 
   <div class="login-container">
 
-    <div class="form-tabs">
-      <div class="tab active" data-tab="login">Login</div>
-      <div class="tab" data-tab="signup">Sign Up</div>
-    </div>
-
     <div id="status-message" class="status-message" style="display: none;"></div>
 
-    <!-- Login Form -->
-    <div id="login-form" class="form-section active">
+    <!-- Login Form (single) -->
+    <div id="login-form">
       <h2>Sign in to <span>City Watch.</span></h2>
-      
-      <div class="role-selector">
-        <button type="button" class="role-option active" data-role="user">User</button>
-        <button type="button" class="role-option" data-role="admin">Admin</button>
-      </div>
-      
+
       <form id="loginForm">
         <input type="email" id="login-email" placeholder="Email" required>
         <div class="password-field">
@@ -305,38 +286,9 @@
           <i class='bx bx-hide toggle-password' data-target="login-password"></i>
         </div>
 
-        <a href="#" class="forgot">Forgot Password?</a>
-        <button type="submit" class="login-btn" id="login-btn">Login</button>
+  <button type="submit" class="login-btn" id="login-btn">Login</button>
+        <p class="signup-small">Don't have an account? <a href="CityWatch-SignUp.html">Sign Up</a></p>
       </form>
-
-      <p class="signup">Don't have an account? <a href="#" onclick="switchTab('signup')">Sign Up</a></p>
-    </div>
-
-    <!-- Sign Up Form -->
-    <div id="signup-form" class="form-section">
-      <h2>Create your <span>City Watch</span> account</h2>
-      
-      <div class="role-selector">
-        <button type="button" class="role-option active" data-role="user">User</button>
-        <button type="button" class="role-option" data-role="admin">Admin</button>
-      </div>
-      
-      <form id="signupForm">
-        <input type="text" id="signup-name" placeholder="Full Name" required>
-        <input type="email" id="signup-email" placeholder="Email" required>
-        <div class="password-field">
-          <input type="password" id="signup-password" placeholder="Password" required minlength="6">
-          <i class='bx bx-hide toggle-password' data-target="signup-password"></i>
-        </div>
-        <div class="password-field">
-          <input type="password" id="signup-confirm-password" placeholder="Confirm Password" required>
-          <i class='bx bx-hide toggle-password' data-target="signup-confirm-password"></i>
-        </div>
-
-        <button type="submit" class="login-btn" id="signup-btn">Create Account</button>
-      </form>
-
-      <p class="signup">Already have an account? <a href="#" onclick="switchTab('login')">Login here</a></p>
     </div>
   </div>
 

@@ -130,7 +130,6 @@ if (loginForm) {
     try {
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
-      const selectedRole = getSelectedRole(document.getElementById('login-form'));
 
       if (!email || !password) {
         showStatus('Please fill in all fields.', 'error');
@@ -138,12 +137,13 @@ if (loginForm) {
         return;
       }
 
+      // Do not send a role here — allow the server to determine the account's role (admin/user)
       const response = await fetch(`${API_BASE}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email, password, role: selectedRole }),
+        body: JSON.stringify({ email, password }),
       });
 
       const data = await response.json();

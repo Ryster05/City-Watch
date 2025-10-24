@@ -126,6 +126,13 @@
       color: #9ca3af;
     }
 
+    .required {
+      color: #dc2626; /* red */
+      margin-left: 4px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
     .form-textarea {
       min-height: 120px;
       resize: vertical;
@@ -343,18 +350,24 @@
     <div class="form-card">
       <form id="report-form" enctype="multipart/form-data">
         <div class="form-group">
-          <label for="title" class="form-label">Title:</label>
-          <input 
-            type="text" 
-            id="title" 
-            class="form-input" 
-            placeholder="Type here..." 
-            required
-          >
+          <label for="category" class="form-label">Category: <span class="required">*</span></label>
+          <select id="category" class="form-input" required>
+            <option value="" disabled selected>-- Select category --</option>
+            <option value="road-and-traffic">Road and Traffic</option>
+            <option value="waste-management">Waste Management</option>
+            <option value="flooding-and-drainage">Flooding and Drainage</option>
+            <option value="public-safety">Public Safety</option>
+            <option value="utilities">Utilities</option>
+            <option value="other"></option>
+          </select>
+          <!-- keep a hidden #title input for backward compatibility with existing JS that may read #title -->
+          <input type="hidden" id="title" name="title" value="">
+          <!-- when Others is selected, allow user to provide a custom title -->
+          <input type="text" id="custom-title" class="form-input" placeholder="Enter a short title (optional)" style="margin-top:.6rem; display:none;" />
         </div>
 
         <div class="form-group">
-          <label for="description" class="form-label">Description:</label>
+          <label for="description" class="form-label">Description: <span class="required">*</span></label>
           <textarea 
             id="description" 
             class="form-input form-textarea" 
@@ -364,23 +377,23 @@
         </div>
 
         <div class="form-group">
-          <label for="photo" class="form-label">Upload photo (optional:</label>
+          <label for="photo" class="form-label">Upload photo: <span class="required">*</span></label>
           <div class="file-upload">
             <label for="photo" class="file-upload-button">
               <i class='bx bx-cloud-upload'></i>
               Add file
             </label>
-            <input type="file" id="photo" accept="image/*">
+            <input type="file" id="photo" accept="image/*" required>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="location" class="form-label">Location:</label>
-          <select id="location" class="form-input">
+          <label for="location" class="form-label">Location: <span class="required">*</span></label>
+          <select id="location" class="form-input" required>
             <option value="">-- Select area (Dagupan City) --</option>
             <option value="Poblacion">Poblacion</option>
             <option value="San Vicente">San Vicente</option>
-            <option value="Binmaley">Binmaley</option>
+            <option value="Pantal">Pantal</option>
             <option value="Bonuan Gueset">Bonuan Gueset</option>
             <option value="Bonuan Binloc">Bonuan Binloc</option>
             <option value="Salapingao">Salapingao</option>
@@ -399,10 +412,22 @@
       <button type="submit" form="report-form" class="submit-button" id="submit-btn">
         Submit
       </button>
-      <a href="CityWatch-Home.html" class="cancel-link">Cancel</a>
     </div>
 
     <div id="status-message" class="status-message" style="display: none;"></div>
+
+    <!-- Success view (hidden by default) -->
+    <div id="report-success" style="display:none;margin-top:2rem;text-align:center">
+      <div style="max-width:520px;margin:0 auto;padding:3rem 2rem;background:transparent">
+        <div style="font-size:44px;color:#2563eb;margin-bottom:10px"><i class='bx bx-check-circle'></i></div>
+        <h2 style="color:#2563eb;margin-bottom:8px">Your report has been submitted!</h2>
+        <p style="color:#6b7280;margin-bottom:20px">You can track its status under 'My Reports'</p>
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+          <button id="goto-reports" style="background:#2563eb;color:#fff;border:none;padding:.8rem 1.4rem;border-radius:10px;cursor:pointer;font-weight:700">Go to My Reports</button>
+          <a href="#" id="back-to-form" style="color:#2563eb;text-decoration:none">Back</a>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Footer -->
@@ -416,11 +441,7 @@
         <p>Every report helps protect the community</p>
       </div>
       
-      <div class="footer-section">
-        <h3>Quick Links</h3>
-        <a href="#">Report Issue</a>
-        <a href="#">View Reports</a>
-      </div>
+        <!-- Quick Links removed per request -->
       
       <div class="footer-section">
         <h3>Contact Us</h3>
@@ -491,6 +512,45 @@
       localStorage.removeItem('cw_user_role');
       window.location.href = 'CityWatch-Login-New.html';
     }
+  </script>
+  <script>
+    // Sync hidden #title with selected #category and support a custom title input when 'others' is chosen
+    (function syncCategoryTitle(){
+      const cat = document.getElementById('category');
+      const titleHidden = document.getElementById('title');
+      const customTitle = document.getElementById('custom-title');
+      if(!cat || !titleHidden) return;
+      const friendly = (v)=>{
+        return {
+          'road-and-traffic':'Road and Traffic',
+          'waste-management':'Waste Management',
+          'flooding-and-drainage':'Flooding and Drainage',
+          'public-safety':'Public Safety',
+          'utilities':'Utilities',
+          'other':'Other'
+        }[v] || v;
+      };
+
+      function updateHidden(){
+        const v = cat.value;
+  if (v === 'other'){
+          // show custom title input and use its value for hidden title
+          if(customTitle) customTitle.style.display = 'block';
+          titleHidden.value = (customTitle && customTitle.value.trim()) ? customTitle.value.trim() : '';
+        } else {
+          if(customTitle) customTitle.style.display = 'none';
+          titleHidden.value = friendly(v);
+        }
+      }
+
+      // initial update
+      updateHidden();
+
+      cat.addEventListener('change', ()=>{ updateHidden(); });
+      if(customTitle){
+  customTitle.addEventListener('input', ()=>{ if(cat.value === 'other') titleHidden.value = customTitle.value.trim(); });
+      }
+    })();
   </script>
 </body>
 </html>

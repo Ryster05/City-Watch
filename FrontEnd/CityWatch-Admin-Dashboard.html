@@ -9,16 +9,19 @@
     * { margin:0; padding:0; box-sizing:border-box; }
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f4f6fa; color:#1e293b; }
 
-    /* Header (reuse admin styles) */
-  .header { background:#fff; border-bottom:1px solid #e2e8f0; padding: 12px 0; }
-  .header-content { max-width:1200px; margin:0 auto; padding:0 20px; display:grid; grid-template-columns: auto 1fr auto; align-items:center; gap:12px; }
-  .logo { display:flex; align-items:center; gap:.5rem; color:#2563eb; font-weight:700; font-size:1.05rem; text-decoration:none; }
-    .logo i { font-size:2rem; }
-  .admin-nav { display:flex; justify-content:center; gap:26px; align-items:center; }
-  .admin-nav a { color:#374151; text-decoration:none; font-weight:600; padding:6px 8px; border-radius:6px; font-size:0.95rem }
-  .admin-nav a.active, .admin-nav a:hover { color:#2563eb; background:rgba(37,99,235,0.04); }
-  .user-menu { display:flex; align-items:center; gap:12px; justify-self:end }
-  .user-menu .icon { color:#334155; font-size:18px; padding:6px; border-radius:8px; }
+    /* Header styles copied from user-side to ensure identical logo, shapes and spacing */
+    .header { background-color: white; border-bottom: 1px solid #e2e8f0; padding: 1rem 0; }
+    .header-content { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; color: #2563eb; font-weight: bold; font-size: 1.5rem; text-decoration: none; }
+    .logo i { font-size: 2rem; }
+    /* Keep admin nav but use user spacing/hover rules for exact match */
+    .admin-nav, .nav { display:flex; gap:2rem; align-items:center; }
+    .admin-nav a, .nav a { color:#374151; text-decoration:none; font-weight:500; transition: color 0.2s; padding:6px 8px; border-radius:6px; }
+    .admin-nav a:hover, .admin-nav a.active, .nav a:hover, .nav a.active { color:#2563eb; }
+    .user-menu { display:flex; align-items:center; gap:1rem; }
+    .user-avatar { width:32px; height:32px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.875rem }
+    .logout-btn { background:#dc2626; color:#fff; border:none; border-radius:6px; padding:0.5rem 1rem; cursor:pointer; font-weight:600; transition: background-color 0.2s; }
+    .logout-btn:hover { background:#b91c1c; }
   /* Notification bell */
   .notif-btn { position:relative; background:transparent; border:none; cursor:pointer; padding:6px; border-radius:8px; }
   .notif-badge { position:absolute; top:2px; right:2px; background:#ef4444; color:#fff; font-size:11px; padding:2px 6px; border-radius:999px; font-weight:700; display:inline-block; min-width:18px; text-align:center }
@@ -34,8 +37,6 @@
   .notif-actions { display:flex; gap:8px; align-items:center }
   .notif-footer { display:flex; justify-content:flex-end; padding:8px 6px 2px; }
   .notif-footer a { color:#2563eb; text-decoration:none; font-weight:600 }
-  .user-avatar { width:36px; height:36px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; }
-  .logout-btn { background:#2a65f5; color:#fff; border:none; border-radius:999px; padding:8px 12px; cursor:pointer; font-weight:600; }
 
     /* Main */
     .container { max-width:1200px; margin: 1.25rem auto 2rem; padding: 0 2rem; }
@@ -58,13 +59,39 @@
     .table-wrap { background:#fff; border-radius:10px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,.04); }
     table { width:100%; border-collapse:collapse; font-size:.9rem; }
     thead th { background:#0f52ba; color:#fff; text-align:left; padding:.7rem .9rem; }
+  thead th:last-child { text-align:center; vertical-align:middle }
     tbody td { padding:.65rem .9rem; border-top:1px solid #eef2f7; }
     tbody tr:nth-child(odd) { background:#f9fbff; }
-    .badge { display:inline-block; padding:.25rem .7rem; border-radius:999px; font-size:.8rem; font-weight:700; letter-spacing:.2px; text-transform:lowercase; }
-    .badge.pending { background:#fca5a5; color:#7f1d1d; }
-    .badge.in-progress { background:#fde68a; color:#92400e; }
-    .badge.resolved { background:#86efac; color:#065f46; }
-    .btn-link { background:#fff; border:1px solid #e2e8f0; color:#334155; border-radius:8px; padding:.35rem .6rem; font-size:.85rem; text-decoration:none; }
+  /* unified status badge styles (matches Reports page) */
+  .status-badge, .badge { display:inline-block; padding:0.35rem 0.9rem; border-radius:999px; font-weight:700; font-size:0.875rem; text-transform:capitalize; }
+  .status-badge.pending, .badge.pending { background:#fef1f2; color:#e11d48; }
+  .status-badge.in-progress, .badge.in-progress { background:#ecfdf5; color:#059669; }
+  .status-badge.resolved, .badge.resolved { background:#f0fdf4; color:#15803d; }
+    /* Unified action button (match reports page) */
+    .btn-action {
+      display:inline-flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      background:#fff;
+      border:1px solid #e6eef9;
+      color:#0f172a;
+      padding:.35rem .6rem;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:.92rem;
+      box-shadow:0 1px 0 rgba(2,6,23,0.04);
+      transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
+      min-width:80px;
+      max-width:120px;
+      text-align:center;
+      text-decoration:none;
+      white-space:normal;
+      line-height:1.05;
+    }
+    .btn-action:hover{ background:#f8fafc; transform:translateY(-2px); box-shadow:0 6px 18px rgba(2,6,23,0.06); }
+  .action-cell { text-align:center; vertical-align:middle; width:150px }
 
     /* Details modal */
     .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); align-items:center; justify-content:center; padding:1rem; z-index:1000; }
@@ -81,7 +108,9 @@
     .select, .textarea { padding:.55rem .8rem; border:1px solid #e2e8f0; border-radius:8px; background:#fff; color:#334155; }
     .textarea { width:100%; min-height:90px; }
     .actions { display:flex; justify-content:flex-end; gap:.5rem; margin-top:.75rem; }
-    .btn-primary { background:#2563eb; color:#fff; border:none; border-radius:8px; padding:.45rem .9rem; cursor:pointer; }
+  .btn-primary { background:#2563eb; color:#fff; border:none; border-radius:999px; padding:.6rem 1.2rem; cursor:pointer; font-weight:800; font-size:1rem; box-shadow: 0 8px 20px rgba(37,99,235,0.18); display:inline-block; min-width:84px; text-align:center; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(37,99,235,0.22); }
+  .btn-primary:active { transform: translateY(0); box-shadow: 0 6px 12px rgba(37,99,235,0.14); }
 
     @media (max-width:768px){ .toolbar { flex-direction:column; align-items:stretch; } }
   </style>
@@ -106,7 +135,7 @@
               <div class="user-avatar" id="user-avatar">A</div>
               <span id="user-name">Admin</span>
             </div>
-          <button class="logout-btn" onclick="logout()">Logout</button>
+          <button class="logout-btn" onclick="logout()"><i class='bx bx-log-out'></i> Logout</button>
         </div>
     </div>
   </header>
@@ -144,7 +173,7 @@
         <thead>
           <tr>
             <th style="width:12%">Report ID</th>
-            <th style="width:36%">Title</th>
+            <th style="width:36%">Category</th>
             <th style="width:18%">Date Submitted</th>
             <th style="width:16%">Status</th>
             <th style="width:18%">Action</th>
@@ -155,13 +184,12 @@
     </div>
   </main>
 
-  <!-- User Management removed -->
 
-  <!-- Details Modal -->
+  <!-- Details Modal (unified) -->
   <div id="details-modal" class="modal" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title" id="details-title">Report Details</div>
+        <div class="modal-title" id="details-category">Category</div>
         <button class="close-btn" id="details-close">Close</button>
       </div>
       <div class="modal-body">
@@ -176,8 +204,7 @@
           <strong>Description</strong>
           <div id="details-description" style="margin-top:.35rem; color:#374151;"></div>
         </div>
-        <div id="details-notes" style="display:none; margin:1rem 0; padding: .6rem .75rem; background:#f8fafc; border-left:3px solid #2563eb; color:#374151;"></div>
-
+        <div id="details-photo" style="display:flex;justify-content:center;padding:8px 0"></div>
         <div class="form-row">
           <label for="details-status-select"><strong>Update Status</strong></label>
           <select id="details-status-select" class="select">
@@ -186,14 +213,10 @@
             <option value="resolved">resolved</option>
           </select>
         </div>
-        <div class="form-row">
-          <label for="details-notes-input"><strong>Admin Notes</strong></label>
-          <textarea id="details-notes-input" class="textarea" placeholder="Add notes..."></textarea>
-        </div>
         <div class="actions">
           <button id="details-save" class="btn-primary">Save</button>
         </div>
-        </div>
+      </div>
     </div>
   </div>
 
@@ -256,8 +279,16 @@
         document.getElementById('stat-inprog').textContent = inprog !== null ? inprog : 0;
         document.getElementById('stat-resolved').textContent = resolved !== null ? resolved : 0;
 
-        // Render recent reports (server returned up to 10)
-            renderTable(reportsStore.slice(0,10));
+        // Render recent reports (prioritize 'new' reports, limit display to 5)
+            (function(){
+              const recentList = reportsStore.slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+              const newReports = recentList.filter(r=> (r.status||'')=== 'new');
+              const others = recentList.filter(r=> (r.status||'')!== 'new');
+              let toDisplay = newReports.concat();
+              if(toDisplay.length < 5){ toDisplay = toDisplay.concat(others.slice(0, 5 - toDisplay.length)); }
+              toDisplay = toDisplay.slice(0,5);
+              renderTable(toDisplay);
+            })();
 
             // Start polling for recent reports every 10s to simulate real-time
             if(window.__recentReportsPolling !== true){
@@ -273,9 +304,17 @@
                   const currIds = new Set(reportsStore.map(r=>r.id||r._id||r.referenceNumber));
                   const newestId = latest.length? (latest[0].id||latest[0]._id||latest[0].referenceNumber) : null;
                   if(newestId && !currIds.has(newestId)){
-                    // update store and re-render
+                    // update store and re-render (prioritize 'new' reports, limit to 5)
                     reportsStore = latest.slice();
-                    renderTable(reportsStore.slice(0,10));
+                    (function(){
+                      const recentList = reportsStore.slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+                      const newReports = recentList.filter(r=> (r.status||'')=== 'new');
+                      const others = recentList.filter(r=> (r.status||'')!== 'new');
+                      let toDisplay = newReports.concat();
+                      if(toDisplay.length < 5){ toDisplay = toDisplay.concat(others.slice(0, 5 - toDisplay.length)); }
+                      toDisplay = toDisplay.slice(0,5);
+                      renderTable(toDisplay);
+                    })();
                     // bump notification refresh too
                     refreshNotifications().catch(()=>{});
                   }
@@ -345,32 +384,33 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1rem; color:#64748b;">No reports found</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map(r=>{
+        tbody.innerHTML = rows.map(r=>{
         const statusClass = (r.status==='new') ? 'pending' : (r.status==='in_progress' ? 'in-progress' : 'resolved');
         const statusLabel = (r.status==='new') ? 'pending' : (r.status==='in_progress' ? 'in-progress' : 'resolved');
         return `<tr>
           <td><code>${escapeHtml(r.referenceNumber)}</code></td>
-          <td>${escapeHtml(r.title)}</td>
+          <td>${escapeHtml(r.category || '')}</td>
           <td>${fmtDate(r.createdAt)}</td>
           <td><span class="badge ${statusClass}">${statusLabel}</span></td>
-          <td><a class="btn-link" href="#" data-ref="${encodeURIComponent(r.referenceNumber)}" data-id="${r.id || r._id || ''}" data-title="${escapeHtml(r.title)}" data-status="${statusLabel}" data-date="${fmtDate(r.createdAt)}" data-reporter="${escapeHtml(r.reportedBy?.name || 'Anonymous')}" data-location="${escapeHtml(r.address || '')}" data-description="${escapeHtml(r.description || '')}" data-notes="${escapeHtml(r.adminNotes || '')}">View Details</a></td>
+          <td class="action-cell"><button type="button" class="btn-action" data-ref="${encodeURIComponent(r.referenceNumber)}" data-id="${r.id || r._id || ''}" data-title="${escapeHtml(r.category || '')}" data-status="${statusLabel}" data-date="${fmtDate(r.createdAt)}" data-reporter="${escapeHtml(r.reportedBy?.name || 'Anonymous')}" data-location="${escapeHtml(r.address || '')}" data-description="${escapeHtml(r.description || '')}">View Details</button></td>
         </tr>`
       }).join('');
 
-      // attach modal open handlers
-      tbody.querySelectorAll('.btn-link').forEach(a => {
-        a.addEventListener('click', (e)=>{
+      // attach modal open handlers to unified action buttons
+      tbody.querySelectorAll('.btn-action').forEach(btn => {
+        btn.addEventListener('click', (e)=>{
           e.preventDefault();
+          const b = e.currentTarget;
           openDetails({
-            ref: a.getAttribute('data-ref'),
-            id: a.getAttribute('data-id'),
-            title: a.getAttribute('data-title'),
-            status: a.getAttribute('data-status'),
-            date: a.getAttribute('data-date'),
-            reporter: a.getAttribute('data-reporter'),
-            location: a.getAttribute('data-location'),
-            description: a.getAttribute('data-description'),
-            notes: a.getAttribute('data-notes')
+            ref: decodeURIComponent(b.getAttribute('data-ref')||''),
+            id: b.getAttribute('data-id'),
+            title: b.getAttribute('data-title'),
+            status: b.getAttribute('data-status'),
+            date: b.getAttribute('data-date'),
+            reporter: b.getAttribute('data-reporter'),
+            location: b.getAttribute('data-location'),
+            description: b.getAttribute('data-description'),
+            notes: b.getAttribute('data-notes')
           });
         });
       });
@@ -381,54 +421,56 @@
     const closeBtn = document.getElementById('details-close');
     let currentDetails = null;
     function openDetails(d){
-      document.getElementById('details-title').textContent = d.title || 'Report Details';
-      document.getElementById('details-ref').textContent = `Ref: ${d.ref || '-'}`;
-      document.getElementById('details-date').textContent = `Date: ${d.date || '-'}`;
-      document.getElementById('details-reporter').textContent = `Reporter: ${d.reporter || '-'}`;
-      document.getElementById('details-location').textContent = `Location: ${d.location || '-'}`;
-      document.getElementById('details-status').textContent = `Status: ${d.status || '-'}`;
-      document.getElementById('details-description').textContent = d.description || '';
-      const notesEl = document.getElementById('details-notes');
-      if (d.notes) { notesEl.style.display = 'block'; notesEl.textContent = `Admin Notes: ${d.notes}`; }
-      else { notesEl.style.display = 'none'; notesEl.textContent = ''; }
+      // set header/category
+      const catEl = document.getElementById('details-category'); if(catEl) catEl.textContent = (d.title || d.category || '').toLowerCase();
+      const refEl = document.getElementById('details-ref'); if(refEl) refEl.textContent = `Ref: ${d.ref || '-'}`;
+      const dateEl = document.getElementById('details-date'); if(dateEl) dateEl.textContent = `Date: ${d.date || '-'}`;
+      const repEl = document.getElementById('details-reporter'); if(repEl) repEl.textContent = `Reporter: ${d.reporter || '-'}`;
+      const locEl = document.getElementById('details-location'); if(locEl) locEl.textContent = `Location: ${d.location || '-'}`;
+      const statusEl = document.getElementById('details-status'); if(statusEl) statusEl.textContent = `${d.status || '-'}`;
+      const descEl = document.getElementById('details-description'); if(descEl) descEl.textContent = d.description || '';
+
+      // photo
+      const photoWrap = document.getElementById('details-photo'); if(photoWrap) photoWrap.innerHTML = '';
+      const srcRaw = d.photo || d.photoUrl || (d.description && null) || '';
+      let src = '';
+      if(srcRaw){ if(/^https?:\/\//i.test(srcRaw)) src = srcRaw; else if(srcRaw.startsWith('/')) src = (API_BASE||'') + srcRaw; else src = (API_BASE? API_BASE : '') + '/uploads/reports/' + srcRaw; }
+      if(src && photoWrap){ const img = document.createElement('img'); img.src = src; img.alt='report photo'; img.style.maxWidth='100%'; img.style.borderRadius='8px'; img.addEventListener('error', ()=>{ img.style.display='none'; photoWrap.insertAdjacentHTML('beforeend','<div style="color:#64748b; padding:8px 0;">Image not available</div>'); }); photoWrap.appendChild(img); }
+
       // prime form
       const select = document.getElementById('details-status-select');
       select.value = (d.status==='pending') ? 'new' : (d.status==='in-progress' ? 'in_progress' : (d.status==='resolved' ? 'resolved' : 'new'));
-      document.getElementById('details-notes-input').value = d.notes || '';
+  // admin notes removed: no notes input to populate
       currentDetails = d;
       modal.classList.add('active');
       modal.setAttribute('aria-hidden','false');
+
+      // attach save handler
+      const saveBtn = document.getElementById('details-save');
+      if(saveBtn){
+        saveBtn.onclick = async function(){
+          if(!currentDetails) return;
+          const token = localStorage.getItem('cw_token'); if(!token) return alert('Not authenticated');
+          const newStatus = document.getElementById('details-status-select').value;
+          const reportId = currentDetails.id || currentDetails._id || currentDetails.reportId || currentDetails.ref;
+          try{
+            const res = await fetch(`${API_BASE}/api/admin/reports/${reportId}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ status:newStatus }) });
+            if(!res.ok){ const txt = await res.text().catch(()=>null); alert('Failed to update: '+(txt||res.status)); return; }
+            // refresh
+            modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); loadReports();
+          }catch(e){ console.error(e); alert('Network error'); }
+        };
+      }
     }
     closeBtn.addEventListener('click', ()=>{ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); });
     modal.addEventListener('click', (e)=>{ if(e.target === modal){ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); } });
 
-    // Save handler - update status live
-    document.getElementById('details-save').addEventListener('click', async ()=>{
-      if (!currentDetails) return;
-      try{
-        const token = localStorage.getItem('cw_token');
-        const newStatus = document.getElementById('details-status-select').value;
-        const newNotes = document.getElementById('details-notes-input').value;
-        const reportId = (typeof currentDetails === 'string') ? currentDetails : (currentDetails.id || currentDetails._id || currentDetails.reportId);
-        if(!reportId){ alert('Unable to determine report id'); return; }
-        const response = await fetch(`${API_BASE}/api/admin/reports/${reportId}`, {
-          method:'PATCH',
-          headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({ status:newStatus, adminNotes:newNotes })
-        });
-        const data = await response.json();
-        if(!response.ok){ alert(data.message || 'Failed to update'); return; }
-        // refresh table
-        modal.classList.remove('active');
-        modal.setAttribute('aria-hidden','true');
-        loadReports();
-      }catch(err){ console.error(err); alert('Network error'); }
-    });
+    
 
     function filterReports(){
       const q = document.getElementById('search-id').value.trim().toLowerCase();
       const s = document.getElementById('filter-status').value;
-      let list = reportsStore.filter(r => (r.referenceNumber||'').toLowerCase().includes(q) || (r.title||'').toLowerCase().includes(q));
+      let list = reportsStore.filter(r => (r.referenceNumber||'').toLowerCase().includes(q) || (r.category||'').toLowerCase().includes(q));
       if(s){ if(s==='in_progress') list = list.filter(r=>r.status==='in_progress'); else list = list.filter(r=>r.status===s); }
       renderTable(list);
     }
@@ -458,13 +500,13 @@
         // wait for reports to load
         setTimeout(async ()=>{
           const rep = reportsStore.find(r => (r.id==openId || r._id==openId || r.referenceNumber==openId || r.referenceNumber==decodeURIComponent(openId)));
-          if(rep){ openDetails({ ref: rep.referenceNumber || rep.reference, id: rep.id || rep._id || rep.reportId, title: rep.title, status: rep.status, date: fmtDate(rep.createdAt), reporter: (rep.reportedBy && rep.reportedBy.name) || 'Anonymous', location: rep.address || '', description: rep.description || '', notes: rep.adminNotes || '' }); }
+          if(rep){ openDetails({ ref: rep.referenceNumber || rep.reference, id: rep.id || rep._id || rep.reportId, title: rep.title, status: rep.status, date: fmtDate(rep.createdAt), reporter: (rep.reportedBy && rep.reportedBy.name) || 'Anonymous', location: rep.address || '', description: rep.description || '' }); }
           else {
             // try to fetch the report by id from API
             try{
               const token = localStorage.getItem('cw_token');
               const resp = await fetch(`${API_BASE}/api/admin/reports/${encodeURIComponent(openId)}`, { headers:{ 'Authorization': `Bearer ${token}` } });
-              if(resp.ok){ const data = await resp.json(); const r = data.report || data; if(r) openDetails({ ref: r.referenceNumber || r.reference, id: r.id || r._id || r.reportId, title: r.title, status: r.status, date: fmtDate(r.createdAt), reporter: (r.reportedBy && r.reportedBy.name) || 'Anonymous', location: r.address || '', description: r.description || '', notes: r.adminNotes || '' }); }
+              if(resp.ok){ const data = await resp.json(); const r = data.report || data; if(r) openDetails({ ref: r.referenceNumber || r.reference, id: r.id || r._id || r.reportId, title: r.category || r.title || '', status: r.status, date: fmtDate(r.createdAt), reporter: (r.reportedBy && r.reportedBy.name) || 'Anonymous', location: r.address || '', description: r.description || '' }); }
             }catch(e){ console.error('openReport fetch', e); }
           }
         }, 800);
@@ -522,7 +564,7 @@
       const footerCount = total || items.length || 0;
       const footerText = footerCount > 5 ? `View all (${footerCount})` : 'View all';
       const footerStyle = footerCount > 5 ? '' : 'display:none';
-      dd.innerHTML += `<div class="notif-footer"><a id="notif-viewall" href="CityWatch-Admin-Notification.html" style="${footerStyle}">${footerText}</a></div>`;
+  dd.innerHTML += `<div class="notif-footer" style="display:flex;gap:8px;justify-content:space-between;align-items:center"><a id="notif-viewall" href="CityWatch-Admin-Notification.html" style="${footerStyle}">${footerText}</a><button id="notif-mark-all" style="background:#0f172a;color:#fff;border:none;padding:.4rem .6rem;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem">Mark all read</button></div>`;
 
       // attach click handler to each notification: mark read only (no details shown)
       dd.querySelectorAll('.notif-item').forEach(item => {
@@ -570,6 +612,27 @@
     // initial load
     refreshNotifications().catch(()=>{});
     
+    // Mark all notifications as read (try batch endpoint, fallback to patching each unread)
+    async function markAllNotificationsRead(){
+      const token = localStorage.getItem('cw_token'); if(!token) return alert('Not authenticated');
+      try{
+        const res = await fetch(`${API_BASE}/api/admin/notifications/mark-all-read`, { method:'POST', headers:{ 'Content-Type':'application/json','Authorization': 'Bearer '+token } });
+        if(res.ok){ if(window.__adminNotifications) window.__adminNotifications = window.__adminNotifications.map(n=> ({...n, read:true})); await refreshNotifications(); return; }
+      }catch(e){ /* ignore */ }
+      try{
+        const { items } = await fetchNotifications();
+        const unread = (items||[]).filter(i=>!i.read);
+        await Promise.all(unread.map(n=> fetch(`${API_BASE}/api/admin/notifications/${n.id||n._id}`, { method:'PATCH', headers:{ 'Content-Type':'application/json','Authorization': 'Bearer '+token }, body: JSON.stringify({ read:true }) }).catch(()=>{})));
+        await refreshNotifications();
+      }catch(e){ console.error('markAll error', e); alert('Failed to mark all notifications'); }
+    }
+
+    // wire mark-all button when dropdown rendered
+    document.addEventListener('click', (e)=>{
+      const btn = document.getElementById('notif-mark-all');
+      if(btn) btn.addEventListener('click', async (ev)=>{ ev.stopPropagation(); btn.disabled=true; await markAllNotificationsRead(); btn.disabled=false; });
+    });
+    
     // --- Preview modal and toast helpers ---
     function createPreviewModal(){
       if(document.getElementById('preview-modal')) return;
@@ -595,13 +658,13 @@
       createPreviewModal();
       const modal = document.getElementById('preview-modal');
       document.getElementById('preview-ref').textContent = `Ref: ${r.referenceNumber||r._id||''}`;
-      document.getElementById('preview-title-text').textContent = r.title || '';
+  document.getElementById('preview-title-text').textContent = r.category || r.title || '';
       document.getElementById('preview-desc').textContent = r.description || '';
       document.getElementById('preview-date').textContent = (new Date(r.createdAt||r.createdAt)).toLocaleDateString();
       document.getElementById('preview-reporter').textContent = (r.reportedBy && r.reportedBy.name) || 'Anonymous';
       document.getElementById('preview-location').textContent = r.address || '';
       document.getElementById('preview-status').textContent = r.status || '';
-      document.getElementById('preview-notes').textContent = r.adminNotes || '';
+  document.getElementById('preview-notes').textContent = '';
       modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
     }
 
