@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Watch - Submit Report</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    /* HEADER */
+.header {
+  background-color: white;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative; /* helps with nav absolute positioning */
+}
+
+
+/* logo */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #2563eb;
+  font-weight: bold;
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+.logo i { font-size: 2rem; }
+
+/* nav (desktop) */
+.nav {
+  display: flex;
+  gap: 2rem;
+  transition: all 0.3s ease;
+}
+.nav a {
+  color: #374151;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.nav a:hover {
+  color: #2563eb;
+}
+
+/* HAMBURGER ICON */
+.menu-toggle {
+  display: none;
+  font-size: 2rem;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+/* MOBILE VERSION */
+@media (max-width: 1024px) {
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav {
+    position: absolute;
+    top: 70px; /* below header */
+    left: 0;
+    width: 100%;
+    background-color: white;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+
+    /* hidden state */
+    opacity: 0;
+    transform: translateY(-20px);
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+
+  .nav.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .user-menu {
+    display: none; /* hide on mobile + tablet */
+  }
+}
+
+    .user-menu { display:flex; align-items:center; gap:1rem; }
+    .user-avatar { width:32px; height:32px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .logout-btn { background:#dc2626; color:#fff; border:none; border-radius:6px; padding:.5rem 1rem; cursor:pointer; font-weight:500; }
+
+    /* Footer */
+    .footer {
+      background-color: #1e40af;
+      color: white;
+      padding: 3rem 0 2rem;
+      margin-top: 15rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+
+      display: flex;
+      justify-content: space-between;  /* pushes logo left, contact right */
+      align-items: flex-start;          /* aligns text nicely at the top */
+      flex-wrap: wrap;                  /* keeps it neat on smaller screens */
+      gap: 2rem;
+    }
+
+    .footer-section p {
+      color: #FFF;
+      margin-bottom: 1rem;
+      margin-top: 70px;
+      font-size: 20px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+    }
+
+    .footer-section h3 {
+      color: #FFF;
+      margin-bottom: 150px;
+      font-size: 45px;
+      opacity: 0.9;
+    }
+
+    .footer-section a {
+      color: white;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.5rem;
+      opacity: 0.9;
+    }
+
+    .footer-section a:hover {
+      opacity: 1;
+    }
+
+      .footer-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .footer-logo i {
+        font-size: 1.5rem;
+      }
+
+      .footer-logo span {
+        font-size: 25px;
+        font-weight: 600;
+      }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .copyright {
+  text-align: center;
+  position: relative;
+  top: 20px; 
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+    .footer-content {
+      flex-direction: column;
+      text-align: center;
+      align-items: center;
+    }
+
+      .nav {
+        gap: 1rem;
+      }
+
+      .main-title {
+        font-size: 2rem;
+      }
+    }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    margin: 0;
+    padding: 0;
+}
+
+.profile-container {
+    width: 400px;
+    margin: 60px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.subtitle {
+    color: gray;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.profile-form {
+    display: grid;
+    gap: 15px;
+}
+
+.profile-form label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.profile-form input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.profile-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.btn-primary {
+    background: #1e40af;
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background: #ccc;
+    color: black;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.profile-pic-wrapper {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 15px;
+}
+
+.profile-pic-wrapper img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ddd;
+    background-color: #f2f2f2;
+}
+
+/* Pencil Icon Overlay */
+.edit-icon {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: #ffffff;
+    border-radius: 50%;
+    padding: 6px;
+    border: 1px solid #ccc;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.edit-icon:hover {
+    background: #e6e6e6;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+#currentPassword {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+#changePasswordLink:hover {
+  text-decoration: underline;
+}
+
+
+  </style>
+</head>
+<body>
+  <header class="header">
+  <div class="header-content">
+    <a href="CityWatch-User-Home.html" class="logo">
+      <i class='bx bxs-building'></i>
+      City Watch
+    </a>
+
+    <!-- Hamburger icon (for mobile) -->
+    <div class="menu-toggle" id="menu-toggle">
+      <i class='bx bx-menu'></i>
+    </div>
+
+    <nav class="nav" id="nav-menu">
+      <a href="CityWatch-User-Home.html">Home</a>
+      <a href="#" class="active">Report Issue</a>
+      <a href="CityWatch-Track.html">Track Reports</a>
+      <a href="CityWatch-About.html">About</a>
+    </nav>
+
+    <div class="user-menu">
+      <div class="user-avatar" id="user-avatar">U</div>
+      <span id="user-name">User</span>
+      <button class="logout-btn" onclick="logout()">
+        <i class='bx bx-log-out'></i> Logout
+      </button>
+    </div>
+  </div>
+</header>
+
+ <body>
+   <div class="profile-container">
+    <div class="profile-pic-wrapper">
+        <img src="profile-placeholder.png" id="profileImage" alt="Profile Picture">
+        <label for="uploadPhoto" class="edit-icon">
+            ✏️
+        </label>
+        <input type="file" id="uploadPhoto" accept="image/*" hidden>
+    </div>
+
+    <h2>My Profile</h2>
+    <p class="subtitle">View and update your account information.</p>
+
+    <form class="profile-form">
+        <label>Username</label>
+        <input type="text" value="johndoe" required>
+
+        <label>Email</label>
+        <input type="email" value="johndoe@example.com" required>
+    </form>
+
+    <div class="form-group">
+  <label for="currentPassword">Password</label>
+  <input type="password" id="currentPassword" value="●●●●●●●" disabled>
+  <small id="changePasswordLink" style="color: #007bff; cursor: pointer;">Change Password</small>
+</div>
+
+<!-- Hidden by default -->
+<div id="passwordFields" style="display: none;">
+  <div class="form-group">
+    <label for="newPassword">New Password</label>
+    <input type="password" id="newPassword" placeholder="Enter new password">
+  </div>
+  <div class="form-group">
+    <label for="confirmPassword">Confirm Password</label>
+    <input type="password" id="confirmPassword" placeholder="Re-enter new password">
+  </div>
+</div>
+
+    <div class="profile-actions">
+        <button class="btn-primary">Save Changes</button>
+        <button class="btn-secondary">Cancel</button>
+    </div>
+</div>
+
+<script>
+    const uploadInput = document.getElementById('uploadPhoto');
+    const profileImage = document.getElementById('profileImage');
+
+    uploadInput.addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                profileImage.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    const changePasswordLink = document.getElementById('changePasswordLink');
+const passwordFields = document.getElementById('passwordFields');
+const currentPasswordField = document.getElementById('currentPassword');
+
+changePasswordLink.addEventListener('click', function () {
+  passwordFields.style.display = 'block';   // Show new + confirm pass fields
+  currentPasswordField.disabled = false;    // Allow user to edit current password
+  changePasswordLink.style.display = 'none'; // Hide the "Change Password" link
+});
+
+</script>
+
+
+ <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <i class='bx bxs-building'></i>
+          <span>City Watch</span>
+        </div>
+        <h3>Every report helps <br> protect the community</h3>
+      </div>
+      
+        <!-- Quick Links removed per request -->
+      
+      <div class="footer-section">
+        <p>Contact Us</p>
+        <div class="contact-item">
+          <i class='bx bx-envelope'></i>
+          <span>citywatch@gmail.com</span>
+        </div>
+        <div class="contact-item">
+          <i class='bx bx-phone'></i>
+          <span>(123) 456-789</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="copyright">
+      © 2025 City Watch | Municipal Issue Reporting and Tracking Platform
+    </div>
+  </footer>
+  </body>
+</html>

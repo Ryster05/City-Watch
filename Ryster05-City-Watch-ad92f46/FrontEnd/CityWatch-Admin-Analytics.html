@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>City Watch - Admin Analytics</title>
+	<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+	<style>
+		*{box-sizing:border-box;margin:0;padding:0}
+		body{font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;background:#f4f6fa;color:#1e293b}
+		/* Header copied from user-side for consistent logo, shapes and spacing */
+		.header { background-color: white; border-bottom: 1px solid #e2e8f0; padding: 1rem 0; }
+		.header-content { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+		.logo { display: flex; align-items: center; gap: 0.5rem; color: #2563eb; font-weight: bold; font-size: 1.5rem; text-decoration: none; }
+		.logo i { font-size: 2rem; }
+		.admin-nav, .nav { display:flex; gap:2rem; align-items:center; }
+		.admin-nav a, .nav a { color:#374151; text-decoration:none; font-weight:500; transition: color 0.2s; padding:6px 8px; border-radius:6px; }
+		.admin-nav a:hover, .admin-nav a.active, .nav a:hover, .nav a.active { color:#2563eb; }
+		.user-menu { display:flex; align-items:center; gap:1rem; }
+		.user-avatar { width:32px; height:32px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.875rem }
+		.logout-btn { background:#dc2626; color:#fff; border:none; border-radius:6px; padding:0.5rem 1rem; cursor:pointer; font-weight:600; transition: background-color 0.2s; }
+		.logout-btn:hover { background:#b91c1c; }
+		.container{max-width:1200px;margin:1.25rem auto;padding:0 20px}
+		h1{color:#1e40af;margin:10px 0 18px}
+
+		/* analytics cards */
+		.card{background:#fff;padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.04);display:flex;flex-direction:column;justify-content:space-between}
+		.card-title{color:#475569;font-weight:700;font-size:0.95rem}
+		.card-value{color:#0f172a;font-size:1.45rem;font-weight:800;margin-top:8px}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="header-content">
+			<a href="CityWatch-Admin-Dashboard.html" class="logo"><i class='bx bxs-building'></i>City Watch</a>
+			<nav class="admin-nav">
+				<a href="CityWatch-Admin-Dashboard.html">Dashboard</a>
+				<a href="CityWatch-Admin-Reports.html">Reports</a>
+				<a href="CityWatch-Admin-User.html">Users</a>
+				<a href="CityWatch-Admin-Analytics.html" class="active">Analytics</a>
+			</nav>
+			<div class="user-menu">
+				<div style="position:relative">
+					<button id="notif-btn" title="Notifications" style="background:transparent;border:0;cursor:pointer;padding:6px;border-radius:8px">
+						<i class='bx bx-bell' style="font-size:18px;color:#334155"></i>
+						<span id="notif-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:999px;padding:2px 6px;font-size:11px;font-weight:700"></span>
+					</button>
+					<div id="notif-dropdown" style="display:none;position:absolute;right:0;top:40px;background:#fff;border:1px solid #e6eef9;box-shadow:0 6px 18px rgba(2,6,23,0.08);width:320px;border-radius:10px;overflow:hidden;z-index:60">
+						<div id="notif-list" style="max-height:300px;overflow:auto"></div>
+						<div style="padding:10px;border-top:1px solid #eef2ff;text-align:center;background:#fff"><a id="notif-view-all" href="CityWatch-Admin-Notification.html" style="color:#2563eb;text-decoration:none;font-weight:700">View all</a></div>
+					</div>
+				</div>
+				<div style="display:flex;align-items:center;gap:8px">
+					<div class="user-avatar" id="user-avatar">A</div>
+					<span id="user-name">Admin</span>
+				</div>
+				<button class="logout-btn" onclick="logout()"><i class='bx bx-log-out'></i> Logout</button>
+			</div>
+		</div>
+	</header>
+
+	<main class="container">
+		<h1>Analytics</h1>
+		<div style="color:#475569;margin-bottom:18px">Overview of reports and trends</div>
+
+		<!-- Overview cards -->
+		<section id="overview-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px">
+			<div class="card"><div class="card-title">Total Reports<br><small style="color:#64748b">All time</small></div><div class="card-value" id="card-total">0</div></div>
+			<div class="card"><div class="card-title">Pending<br><small style="color:#64748b">All time</small></div><div class="card-value" id="card-pending">0</div></div>
+			<div class="card"><div class="card-title">In-progress<br><small style="color:#64748b">All time</small></div><div class="card-value" id="card-progress">0</div></div>
+			<div class="card"><div class="card-title">Resolved<br><small style="color:#64748b">All time</small></div><div class="card-value" id="card-resolved">0</div></div>
+		</section>
+
+		<!-- Charts -->
+		<section style="display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start">
+			<div style="background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.06)">
+				<h2 style="color:#1e40af;margin:0 0 12px;font-size:1.05rem">Reports Trend</h2>
+				<canvas id="trendChart" height="220"></canvas>
+			</div>
+			<div style="background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.06)">
+				<h2 style="color:#1e40af;margin:0 0 12px;font-size:1.05rem">Reports by Category</h2>
+				<canvas id="categoryChart" height="220"></canvas>
+				<div id="category-legend" style="margin-top:12px;font-size:0.95rem"></div>
+			</div>
+		</section>
+	</main>
+
+	<script>
+		function ensureAdmin(){
+			const token = localStorage.getItem('cw_token');
+			const role = localStorage.getItem('cw_user_role');
+			if(!token){ window.location.href='CityWatch-Login-New.html'; return false; }
+			if(role !== 'admin'){ window.location.href='CityWatch-User-Home.html'; return false; }
+			return true;
+		}
+		function logout(){ localStorage.removeItem('cw_token'); localStorage.removeItem('cw_user'); localStorage.removeItem('cw_user_role'); window.location.href='CityWatch-Login-New.html'; }
+		document.addEventListener('DOMContentLoaded', ()=>{
+			if(!ensureAdmin()) return;
+			try{ const user = JSON.parse(localStorage.getItem('cw_user')||'{}'); const name = user.name||'Admin'; document.getElementById('user-name').textContent = name; document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase(); }catch(_){}
+		});
+	</script>
+
+	<script>
+		// Notifications dropdown: fetch up to 5 and show badge + "View all (N)"
+		async function fetchAdminNotifications(){
+			const token = localStorage.getItem('cw_token');
+			if(!token) return {items:[], total:0};
+			try{
+				const res = await fetch((window.API_BASE||'http://localhost:3000') + '/api/admin/notifications?limit=50', { headers:{ Authorization: 'Bearer '+token } });
+				if(!res.ok) return {items:[], total:0};
+				const data = await res.json();
+				return {items: data.notifications||[], total: data.total||(data.notifications?data.notifications.length:0)};
+			}catch(e){ console.error('notif fetch',e); return {items:[], total:0}; }
+		}
+
+		function timeAgo(iso){ if(!iso) return ''; const d=new Date(iso); const diff=(Date.now()-d.getTime())/1000; if(diff<60) return 'just now'; if(diff<3600) return Math.floor(diff/60)+'m'; if(diff<86400) return Math.floor(diff/3600)+'h'; return d.toLocaleDateString(); }
+
+		function renderNotifItems(list, total){
+			const container = document.getElementById('notif-list');
+			container.innerHTML = '';
+			const itemsToShow = list.slice(0,5);
+			if(itemsToShow.length===0){ container.innerHTML = '<div style="padding:14px;color:#64748b;text-align:center">No notifications</div>'; }
+			for(const it of itemsToShow){
+				const div = document.createElement('div');
+				div.style.padding='10px'; div.style.borderBottom='1px solid #f1f5f9'; div.style.display='flex'; div.style.gap='10px'; div.style.alignItems='center';
+				const ava = document.createElement('div'); ava.style.width='36px'; ava.style.height='36px'; ava.style.borderRadius='50%'; ava.style.background='#eef2ff'; ava.style.display='flex'; ava.style.alignItems='center'; ava.style.justifyContent='center'; ava.style.color='#2563eb'; ava.style.fontWeight='700'; ava.textContent = (it.data && it.data.userName)? it.data.userName.charAt(0).toUpperCase() : 'N';
+				const body = document.createElement('div'); body.style.flex='1'; body.innerHTML = '<div style="font-style:italic;color:#0f172a">'+(it.message||'New report')+'</div>';
+				const time = document.createElement('div'); time.style.fontSize='12px'; time.style.color='#64748b'; time.textContent = timeAgo(it.createdAt);
+				div.appendChild(ava); div.appendChild(body); div.appendChild(time);
+				const reportId = it.reportId || (it.data && (it.data.reportId || it.data.id || it.data._id)) || '';
+				if(reportId){
+					div.setAttribute('data-report-id', reportId);
+					div.style.cursor='pointer';
+					div.addEventListener('click', async ()=>{
+						const nid = it.id || it._id;
+						const token = localStorage.getItem('cw_token');
+						try{
+							if(nid){
+								await fetch((window.API_BASE||'http://localhost:3000')+`/api/admin/notifications/${nid}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization': 'Bearer '+token }, body: JSON.stringify({ read:true }) }).catch(()=>{});
+							}
+						}catch(e){ console.error(e); }
+						// Close dropdown and refresh notifications — do not open details
+						const dd = document.getElementById('notif-dropdown'); if(dd) dd.style.display='none';
+						try{ await refreshNotifs(); }catch(e){ console.error('refresh after notif click', e); }
+					});
+				}
+				container.appendChild(div);
+			}
+			const viewAll = document.getElementById('notif-view-all');
+			if(total>5){ viewAll.style.display='inline'; viewAll.textContent = 'View all ('+total+')'; } else { viewAll.style.display='none'; }
+		}
+
+		// Add a mark-all button in the footer area and implement mark-all behavior
+		async function markAllNotificationsRead(){
+			const token = localStorage.getItem('cw_token'); if(!token) return alert('Not authenticated');
+			try{
+				const res = await fetch((window.API_BASE||'http://localhost:3000') + '/api/admin/notifications/mark-all-read', { method:'POST', headers:{ 'Content-Type':'application/json','Authorization': 'Bearer '+token } });
+				if(res.ok){ if(window.__adminNotifications) window.__adminNotifications = window.__adminNotifications.map(n=> ({...n, read:true})); await refreshNotifs(); return; }
+			}catch(e){}
+			try{
+				const { items } = await fetchAdminNotifications();
+				const unread = (items||[]).filter(i=>!i.read);
+				await Promise.all(unread.map(n=> fetch((window.API_BASE||'http://localhost:3000')+`/api/admin/notifications/${n.id||n._id}`, { method:'PATCH', headers:{ 'Content-Type':'application/json','Authorization': 'Bearer '+token }, body: JSON.stringify({ read:true }) }).catch(()=>{})));
+				await refreshNotifs();
+			}catch(e){ console.error('mark-all fallback', e); alert('Failed to mark notifications read'); }
+		}
+
+		document.addEventListener('DOMContentLoaded', ()=>{
+			const footer = document.querySelector('#notif-dropdown > div + div');
+			// the footer is the second child div in our markup; if present, insert a button
+			const viewAll = document.getElementById('notif-view-all');
+			if(viewAll){
+				const btn = document.createElement('button'); btn.id = 'notif-mark-all'; btn.textContent = 'Mark all read';
+				btn.style.cssText = 'background:#0f172a;color:#fff;border:none;padding:.4rem .6rem;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem';
+				if(viewAll.parentNode) viewAll.parentNode.appendChild(btn);
+				btn.addEventListener('click', async (ev)=>{ ev.preventDefault(); ev.stopPropagation(); btn.disabled=true; await markAllNotificationsRead(); btn.disabled=false; });
+			}
+		});
+
+		// --- Preview modal and toast helpers ---
+		function createPreviewModal(){
+			if(document.getElementById('preview-modal')) return;
+			const modal = document.createElement('div'); modal.id='preview-modal'; modal.className='modal'; modal.setAttribute('aria-hidden','true');
+			modal.innerHTML = `
+			<div class="modal-card">
+			  <div class="modal-head"><div class="modal-title" id="preview-title">Report Preview</div><button class="close-btn" id="preview-close">Close</button></div>
+			  <div class="modal-body">
+			    <div style="margin-bottom:.5rem;color:#64748b;font-size:.95rem"><strong id="preview-ref"></strong></div>
+			    <div style="margin:.5rem 0"><strong>Title</strong><div id="preview-title-text" style="margin-top:.35rem;color:#374151"></div></div>
+			    <div style="margin:.5rem 0"><strong>Description</strong><div id="preview-desc" style="margin-top:.35rem;color:#374151"></div></div>
+			    <div style="margin:.5rem 0" class="meta"><div><i class='bx bx-calendar'></i><span id="preview-date"></span></div><div><i class='bx bx-user'></i><span id="preview-reporter"></span></div><div><i class='bx bx-map'></i><span id="preview-location"></span></div></div>
+			    <div style="margin-top:1rem"><strong>Status</strong><div id="preview-status" style="margin-top:.35rem"></div></div>
+			    <div style="margin-top:.6rem"><strong>Admin Notes</strong><div id="preview-notes" style="margin-top:.35rem;color:#374151"></div></div>
+			  </div>
+			</div>`;
+			document.body.appendChild(modal);
+			// attach close handler
+			document.getElementById('preview-close').addEventListener('click', ()=>{ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); });
+			modal.addEventListener('click', (e)=>{ if(e.target===modal){ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); } });
+		}
+
+		function openPreviewModal(r){
+			createPreviewModal();
+			const modal = document.getElementById('preview-modal');
+			document.getElementById('preview-ref').textContent = `Ref: ${r.referenceNumber||r._id||''}`;
+			document.getElementById('preview-title-text').textContent = r.title || '';
+			document.getElementById('preview-desc').textContent = r.description || '';
+			document.getElementById('preview-date').textContent = (new Date(r.createdAt||r.createdAt)).toLocaleDateString();
+			document.getElementById('preview-reporter').textContent = (r.reportedBy && r.reportedBy.name) || 'Anonymous';
+			document.getElementById('preview-location').textContent = r.address || '';
+			document.getElementById('preview-status').textContent = r.status || '';
+			document.getElementById('preview-notes').textContent = '';
+			modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+		}
+
+		// small toast
+		function showToast(msg){
+			let t = document.getElementById('cw-toast');
+			if(!t){ t = document.createElement('div'); t.id='cw-toast'; t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px'; t.style.background='#111827'; t.style.color='#fff'; t.style.padding='10px 14px'; t.style.borderRadius='8px'; t.style.boxShadow='0 6px 18px rgba(2,6,23,0.16)'; t.style.zIndex='2000'; document.body.appendChild(t); }
+			t.textContent = msg; t.style.opacity='1'; setTimeout(()=>{ t.style.transition='opacity .4s'; t.style.opacity='0'; }, 2400);
+		}
+
+		async function refreshNotifs(){
+			const {items,total} = await fetchAdminNotifications();
+			const unread = items.filter(i=>!i.read).length;
+			const badge = document.getElementById('notif-badge');
+			if(unread>0){ badge.style.display='inline'; badge.textContent = unread>99? '99+':unread; } else { badge.style.display='none'; }
+			renderNotifItems(items,total);
+		}
+
+		document.addEventListener('click', (e)=>{
+			const btn = document.getElementById('notif-btn'); const dd = document.getElementById('notif-dropdown');
+			if(btn && btn.contains(e.target)){ dd.style.display = (dd.style.display==='none')? 'block':'none'; if(dd.style.display==='block') refreshNotifs(); return; }
+			if(dd && !dd.contains(e.target)) dd.style.display='none';
+		});
+
+		// initial load
+		setTimeout(refreshNotifs, 300);
+		setInterval(refreshNotifs, 30000);
+	</script>
+
+		<!-- Charts and analytics script -->
+		<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+		<script>
+		// Demo fallback data
+		const demoAnalytics = {
+			monthly: [5,3,1,4,7,3,5,4,2,5,2,1],
+			categories: { 'Road and Traffic': 18, 'Waste Management': 17, 'Flooding and Drainage': 17, 'Public Safety': 16, 'Utilities': 16, 'Others': 16 },
+			totals: { total: 86, pending: 12, inProgress: 18, resolved: 56 }
+		};
+
+		function updateCards(totals){
+			document.getElementById('card-total').textContent = totals.total ?? 0;
+			document.getElementById('card-pending').textContent = totals.pending ?? 0;
+			document.getElementById('card-progress').textContent = totals.inProgress ?? 0;
+			document.getElementById('card-resolved').textContent = totals.resolved ?? 0;
+		}
+
+		function buildCategoryLegend(container, labels, colors, values){
+			container.innerHTML = '';
+			for(let i=0;i<labels.length;i++){
+				const row = document.createElement('div'); row.style.display='flex'; row.style.alignItems='center'; row.style.gap='8px'; row.style.marginBottom='6px';
+				const sw = document.createElement('div'); sw.style.width='14px'; sw.style.height='14px'; sw.style.background=colors[i]; sw.style.borderRadius='3px';
+				const lbl = document.createElement('div'); lbl.textContent = labels[i] + ' — ' + values[i] + '%'; lbl.style.color='#334155';
+				row.appendChild(sw); row.appendChild(lbl); container.appendChild(row);
+			}
+		}
+
+		let trendChart, categoryChart;
+
+		function renderCharts(data){
+			const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+			const trendCtx = document.getElementById('trendChart').getContext('2d');
+			if(trendChart) trendChart.destroy();
+			trendChart = new Chart(trendCtx, {
+				type:'line',
+				data:{ labels: months, datasets:[{ label:'Reports', data: data.monthly, borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,0.08)', tension:0.35, pointRadius:4, pointBackgroundColor:'#fff', pointBorderColor:'#3b82f6' }] },
+				options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 } } }
+				}
+			});
+
+			const catCtx = document.getElementById('categoryChart').getContext('2d');
+			const labels = Object.keys(data.categories);
+			const values = labels.map(l=>data.categories[l]);
+			const colors = ['#0b5cf6','#165d9b','#2b6cb0','#60a5fa','#93c5fd','#c7e0ff'];
+			if(categoryChart) categoryChart.destroy();
+			categoryChart = new Chart(catCtx, { type:'doughnut', data:{ labels, datasets:[{ data: values, backgroundColor: colors }] }, options:{ plugins:{ legend:{ display:false } }, cutout:'70%' } });
+			buildCategoryLegend(document.getElementById('category-legend'), labels, colors, values);
+		}
+
+		async function fetchAnalytics(){
+			const token = localStorage.getItem('cw_token');
+			const base = window.API_BASE || 'http://localhost:3000';
+			try{
+				// when no token, request demo data from server to avoid auth failure in dev
+				const url = base + '/api/admin/analytics' + (token? '': '?demo=true');
+				const res = await fetch(url, { headers: token? { Authorization: 'Bearer '+token } : {} });
+				if(!res.ok) throw new Error('no analytics');
+				const json = await res.json();
+				// expect { monthly:[], categories:{}, totals:{} }
+				return json;
+			}catch(e){ console.warn('analytics fetch failed, using demo', e); return demoAnalytics; }
+		}
+
+		// init
+		(async function(){
+			const data = await fetchAnalytics();
+			updateCards(data.totals || demoAnalytics.totals);
+			renderCharts({ monthly: data.monthly || demoAnalytics.monthly, categories: data.categories || demoAnalytics.categories });
+		})();
+		</script>
+</body>
+</html>
